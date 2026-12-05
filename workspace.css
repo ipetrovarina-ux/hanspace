@@ -40,3 +40,72 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .material-preview { margin-top:12px; }
 .lesson-pdf { display:block; width:100%; min-height:65vh; margin-top:8px; border:1px solid var(--workspace-line); border-radius:12px; }
 .table-scroll td button + button { margin-left:8px; }
+
+/* Virtual classroom */
+.class-home-hero, .class-header {
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  background:#eaf3ff; border:1px solid var(--workspace-line);
+  border-radius:20px; padding:clamp(16px,3vw,28px); margin-bottom:16px;
+}
+.class-home-hero h1, .class-header h1 { margin:0; font-size:clamp(1.5rem,3.2vw,2.25rem); color:#132a52; }
+.class-home-hero p, .class-progress { color:#385a7c; margin:6px 0 0; }
+.class-kicker { font-size:.82rem; font-weight:800; color:#245686; margin:0 0 6px; }
+.class-header-controls, .class-hub-actions, .class-step-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.class-home-hero button, .class-header-controls button, .class-step-controls button { min-height:44px; }
+.class-header-controls time { font-variant-numeric:tabular-nums; font-weight:800; color:#194f87; padding:8px 12px; background:white; border-radius:10px; }
+.class-header-controls time[hidden] { display:none; }
+.class-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(260px,1fr); gap:16px; align-items:start; }
+.class-focus .class-grid { grid-template-columns:minmax(0,1fr); }
+.class-stage, .class-tools, .class-hub-card {
+  min-width:0; background:#fff; border:1px solid var(--workspace-line); border-radius:18px;
+  box-shadow:0 5px 16px #2249770b;
+}
+.class-stage { min-height:350px; padding:clamp(18px,5vw,42px); }
+.class-stage .lesson-text { line-height:1.6; overflow-wrap:anywhere; }
+.stage-label { display:inline-block; padding:5px 10px; background:#eaf3ff; color:#1b5287; font-size:.85rem; font-weight:800; margin:0; border-radius:8px; }
+.class-step-controls { margin-top:24px; justify-content:flex-end; }
+.class-tools { position:sticky; top:12px; }
+.class-tools[hidden] { display:none; }
+.class-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:#f0f6ff; padding:6px; gap:4px; border-radius:17px 17px 0 0; }
+.class-tabs button { font-size:.86rem; padding:6px 4px; min-height:44px; background:transparent; border-color:transparent; }
+.class-tabs button[aria-pressed=true] { background:white; color:#1b548d; border-color:#c6dbf7; font-weight:800; }
+.class-tool-body { padding:14px; }
+.class-tool-body h2, .class-hub-card h2 { font-size:1.14rem; margin:0 0 12px; }
+.room-plan, .room-word-list { padding:0; margin:0; list-style:none; max-height:45vh; overflow:auto; }
+.room-plan li { margin:4px 0; border-radius:10px; }
+.room-plan li, .room-plan button { display:flex; align-items:center; text-align:left; gap:8px; }
+.room-plan button { width:100%; min-height:48px; padding:8px; border:0; background:transparent; }
+.room-plan li > .room-step { margin:8px; }
+.room-plan li.room-current { background:#e8f3ff; }
+.room-plan button:disabled { opacity:1; }
+.room-step { display:grid; place-items:center; flex:0 0 26px; min-height:26px; border-radius:8px; background:#e3eefc; color:#124777; font-weight:800; }
+.room-plan small, .class-room-tile small, .class-lesson-list small, .room-word-list small { display:block; color:#496687; margin-top:3px; overflow-wrap:anywhere; }
+.room-messages { max-height:min(46vh,420px); min-height:110px; overflow:auto; }
+.room-message { width:fit-content; max-width:95%; margin:6px 0; padding:8px 10px; background:#f1f4f8; border-radius:10px; overflow-wrap:anywhere; }
+.room-message-own { background:#e5f1ff; margin-left:auto; }
+.room-message small { color:#365a80; font-weight:700; }
+.room-message p { margin:4px 0 0; white-space:pre-wrap; }
+.room-stack, .room-chat-form { display:grid; gap:8px; margin-top:12px; }
+.room-stack label, .room-chat-form label { display:grid; gap:4px; }
+.room-stack label.room-check { display:flex; align-items:center; min-height:40px; }
+.room-stack input:not([type=checkbox]), .room-stack textarea, .room-chat-form textarea { width:100%; min-height:44px; box-sizing:border-box; }
+.room-chat-form button, .room-stack button, .room-timer-form button { min-height:44px; }
+.room-board-note { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:#eff6ff; border-radius:10px; font-size:1.05rem; min-height:85px; }
+.room-timer-form { display:flex; flex-wrap:wrap; gap:6px; align-items:end; margin-top:12px; }
+.room-timer-form label { display:grid; gap:4px; }
+.room-timer-form input { width:76px; min-height:44px; }
+.room-word-list li { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid #e6edf8; }
+.room-word-list strong { display:block; font-size:1.25rem; }
+.class-hub-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:14px; }
+.class-hub-card { padding:16px; }
+.class-hub-card form { margin-top:12px; }
+.class-lesson-list { display:grid; gap:6px; }
+.class-room-tile, .class-lesson-list button { display:flex; justify-content:space-between; gap:8px; align-items:center; text-align:left; min-height:48px; }
+.class-room-tile { padding:8px 0; border-bottom:1px solid #e6edf8; }
+.class-lesson-list button { align-items:flex-start; flex-direction:column; padding:10px; }
+@media (max-width:740px) {
+  .class-header, .class-home-hero { align-items:flex-start; flex-direction:column; }
+  .class-grid { grid-template-columns:minmax(0,1fr); }
+  .class-tools { position:static; }
+  .class-stage { min-height:240px; }
+}

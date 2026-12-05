@@ -5,6 +5,7 @@ const originalSignOut = signOut;
 const workspaceData = {};
 let viewRequest = 0;
 let classroom = null;
+let rehearsal = null;
 let liveChannel = null;
 let liveClient = null;
 let dictionaryQuery = '';
@@ -245,18 +246,34 @@ async function workspacePage(current) {
           (teacher && canAttach(m) ? control('attach-' + i, 'Добавить в урок') : '')])));
   }
   if (current === 'Виртуальный класс') {
-    if (classroom) return classroomView();
+    if (classroom || rehearsal) return liveClassroomView(classroom || rehearsal);
     if (teacher) await Promise.all([people(),cloudLessons()]);
-    const eligibleAccounts = teacher ? accountOptions() : '';
-    const rooms = await table('classroom_sessions','?select=id,created_at,student_account_id&active=eq.true&order=created_at.desc');
+    const accounts = teacher ? accountOptions() : '';
+    const rooms = await table('classroom_sessions','?select=id,created_at,student_account_id,title:lesson->>title,level:lesson->>level&active=eq.true&order=created_at.desc');
     workspaceData.rooms = rooms;
-    return panel(current,'Вместе открывайте урок и переходите между заданиями.', (teacher && studioDraft?.blocks?.length ?
-      card('Открыть совместный урок', eligibleAccounts ? '<form data-submit="classroom" class="workspace-form"><label>Ученик<select name="student_account_id" required>' +
-        eligibleAccounts + '</select></label><button class="primary">Начать: ' + E(studioDraft.title) + '</button></form>' :
-        '<p>Чтобы начать, пригласи ученика в HanSpace.</p>' + control('class-invitations','Открыть список учеников')) : '') +
-      card('Открытые классы', rooms.length ? rooms.map((room,i) => '<p>' + E(dateFormat.format(new Date(room.created_at))) +
-        ' ' + control('room-' + i, 'Войти') + '</p>').join('') : '<p>Открытых классов пока нет.</p>') +
-      (teacher && studioDraft?.blocks?.length ? studioClassView() : ''));
+    const saved = teacher ? studioRead() : [];
+    const selected = teacher && studioDraft?.blocks?.length ? studioDraft : null;
+    const title = '<div class="class-home-hero"><div><h1>Виртуальный класс</h1><p>' +
+      (teacher ? 'Выбери урок, открой предпросмотр или начни занятие с учеником.' :
+        'Здесь появляются занятия, которые открывает преподаватель.') + '</p></div>' +
+      (teacher ? control('class-new','Создать урок') : '') + '</div>';
+    const start = selected ? '<section class="class-hub-card"><h2>' + E(selected.title) + '</h2><p>' +
+      E(selected.level) + ' · Заданий: ' + selected.blocks.length + '</p><div class="class-hub-actions">' +
+      control('class-rehearse','Предпросмотр') + control('class-edit','Редактировать') + '</div>' +
+      (accounts ? '<form data-submit="classroom" class="workspace-form"><label>Ученик<select name="student_account_id" required>' +
+        accounts + '</select></label><button class="primary">Начать совместный урок</button></form>' :
+        '<p>Для совместного урока нужен подключённый аккаунт ученика.</p>' + control('class-invitations','Открыть список учеников')) +
+      '</section>' : '';
+    const active = '<section class="class-hub-card"><h2>Открытые занятия</h2>' +
+      (rooms.length ? rooms.map((room,i) => '<div class="class-room-tile"><div><strong>' + E(room.title || 'Совместный урок') +
+        '</strong><small>' + E(room.level || '') + ' · ' + E(dateFormat.format(new Date(room.created_at))) + '</small></div>' +
+        control('room-' + i, 'Войти') + '</div>').join('') : '<p class="quiet">Открытых занятий пока нет.</p>') + '</section>';
+    const material = teacher ? '<section class="class-hub-card"><h2>Готовые уроки</h2>' +
+      (saved.length ? '<div class="class-lesson-list">' + saved.map((lesson,i) =>
+        '<button type="button" data-action="class-pick-' + i + '"><strong>' + E(lesson.title) + '</strong><small>' +
+        E(lesson.level) + ' · Заданий: ' + lesson.blocks.length + '</small></button>'
+      ).join('') + '</div>' : '<p class="quiet">Сохрани урок в мастерской, чтобы открыть его здесь.</p>') + '</section>' : '';
+    return title + '<div class="class-hub-grid">' + start + active + material + '</div>';
   }
   if (current === 'Telegram') return panel(current,'Напоминания о занятиях.',
     card('Telegram', teacher ? '<p>Уведомления подключаются учениками по коду. Запуск бота требует настройки BotFather.</p>' :
@@ -361,23 +378,12 @@ async function openMaterial(material, preview) {
   setTimeout(() => URL.revokeObjectURL(url),15000);
 }
 
-function classroomView() {
-  const lesson = classroom.lesson;
-  const index = Math.min(classroom.section, lesson.blocks.length - 1);
-  const block = lesson.blocks[index];
-  if (!block) return panel('Виртуальный класс','В уроке пока нет заданий.',control('leave','Выйти'));
-  studioDraft = lesson;
-  return panel(lesson.title, 'Задание ' + (index + 1) + ' из ' + lesson.blocks.length,
-    card(E(block.type),'<p class="lesson-text">' + E(block.text ?? '') + '</p>' + studioExtraPreview(block,index)) +
-    '<div class="studio-actions">' + (teacherMode() ?
-      (index > 0 ? control('previous-section','Назад') : '') +
-      (index + 1 < lesson.blocks.length ? control('next-section','Дальше') : '') +
-      control('end-room','Завершить класс') : control('leave','Выйти')) + '</div>');
-}
+function classroomView() { return liveClassroomView(classroom); }
 
 async function disconnectRoom() {
   const previous = liveChannel;
   liveChannel = null;
+  endRoomTools();
   if (previous && liveClient) await liveClient.removeChannel(previous);
 }
 
@@ -386,7 +392,10 @@ async function enterRoom(id) {
   const [room] = await table('classroom_sessions','?id=eq.' + encodeURIComponent(id));
   if (!room?.active) throw Error('Класс уже завершён.');
   classroom = room;
+  rehearsal = null;
+  beginRoomTools(id);
   refresh();
+  syncRoomTools(id).catch(() => workspaceStatus('Не удалось загрузить инструменты урока.'));
   // Polling keeps the classroom usable when a network blocks WebSockets.
   let refreshRoom = async () => {
     if (!token || classroom?.id !== id) return;
@@ -394,19 +403,27 @@ async function enterRoom(id) {
     if (classroom?.id !== id) return;
     if (!latest?.active || latest.section !== classroom.section) {
       classroom = latest?.active ? latest : null;
+      if (!classroom) { clearInterval(workspaceData.roomPoll); await disconnectRoom(); }
       if (page === 'Виртуальный класс') refresh();
     }
   };
   clearInterval(workspaceData.roomPoll);
-  workspaceData.roomPoll = setInterval(() => refreshRoom().catch(() => {}), 4000);
+  workspaceData.roomPoll = setInterval(() => Promise.allSettled([refreshRoom(),syncRoomTools(id)]), 4000);
   if (!window.supabase) return;
   liveClient ??= window.supabase.createClient(API, KEY, {
     auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false },
   });
   await liveClient.realtime.setAuth(token);
-  liveChannel = liveClient.channel('classroom-' + id)
+  const channel = liveClient.channel('classroom-' + id)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'classroom_sessions',filter:'id=eq.' + id},
-      () => refreshRoom().catch(() => {})).subscribe();
+      () => refreshRoom().catch(() => {}));
+  for (const name of roomTables) {
+    for (const event of ['INSERT','UPDATE']) {
+      channel.on('postgres_changes',{event,schema:'public',table:name,filter:'room_id=eq.' + id},
+        () => syncRoomTools(id).catch(() => {}));
+    }
+  }
+  liveChannel = channel.subscribe();
 }
 
 function workspaceStatus(message) {
@@ -432,7 +449,17 @@ render = function () {
     library.classList.toggle('active', current === 'Библиотека');
     library.onclick = () => go('Библиотека'); byId('nav').append(library);
   }
-  if (current === 'Мой словарь') { byId('main').innerHTML = dictionary(); return; }
+  if (current === 'Мой словарь') {
+    byId('main').innerHTML = dictionary();
+    if (!teacherMode()) table('classroom_vocabulary','?select=hanzi,pinyin,translation&order=created_at.desc&limit=300')
+      .then(words => {
+        if (request !== viewRequest) return;
+        const unique = [...new Map(words.slice().reverse().map(word => [word.hanzi,word])).values()].reverse();
+        workspaceData.savedWords = unique;
+        byId('main').insertAdjacentHTML('afterbegin',card('Слова с моих уроков',roomWords(unique)));
+      }).catch(() => { if (request === viewRequest) workspaceStatus('Не удалось загрузить слова с уроков.'); });
+    return;
+  }
   if (current === 'Конструктор') {
     if (teacherMode() && studioDraft?.blocks?.length) {
       byId('main').querySelector('.studio-actions')?.insertAdjacentHTML('beforeend',control('open-class','Открыть в виртуальном классе'));
@@ -463,13 +490,15 @@ signOut = async function () {
   sessionState(sessionKey,null);
   sessionState(pageKey,null);
   for (const preview of byId('main').querySelectorAll('[data-object-url]')) URL.revokeObjectURL(preview.dataset.objectUrl);
-  viewRequest++; classroom = null;
+  viewRequest++; classroom = null; rehearsal = null;
   clearInterval(workspaceData.roomPoll);
   for (const key of Object.keys(workspaceData)) delete workspaceData[key];
   const pending = disconnectRoom();
   await originalSignOut();
   await pending;
 };
+
+byId('main').addEventListener('input', roomInput);
 
 byId('main').addEventListener('input', event => {
   if (event.target.id !== 'dictionary-search') return;
@@ -498,6 +527,25 @@ byId('main').addEventListener('click', async event => {
     if (action === 'calendar') go('Календарь');
     else if (action === 'retry') refresh();
     else if (action === 'open-class') go('Виртуальный класс');
+    else if (action.startsWith('class-pick-') && teacherMode()) {
+      const selected = studioRead()[Number(action.slice(11))];
+      if (selected) { studioDraft = JSON.parse(JSON.stringify(selected)); studioPreview = false; refresh(); }
+    } else if (action === 'class-new' && teacherMode()) studioNew();
+    else if (action === 'class-edit' && teacherMode()) { studioPreview = false; go('Конструктор'); }
+    else if (action === 'class-rehearse' && teacherMode() && studioDraft?.blocks.length) {
+      rehearsal = {lesson:studioDraft,section:0,preview:true};
+      roomTab = 'plan'; roomFocus = false; refresh();
+    } else if (action === 'class-exit-preview') { rehearsal = null; refresh(); }
+    else if (action === 'room-focus') toggleRoomFocus(button);
+    else if (action.startsWith('room-tab-')) selectRoomTab(action.slice(9),button);
+    else if (action.startsWith('room-say-')) {
+      const words = page === 'Мой словарь' ? workspaceData.savedWords : roomState?.words;
+      const word = words?.[Number(action.slice(9))];
+      if (word) speakChinese(word.hanzi);
+    } else if (action === 'room-stop-timer' && teacherMode() && classroom) {
+      await saveRoomTools(classroom.id,{timer_ends_at:null});
+      await syncRoomTools(classroom.id);
+    }
     else if (action === 'class-invitations') go('Ученики');
     else if (action === 'telegram-code') {
       const code = await table('rpc/get_telegram_code','','POST',{});
@@ -519,10 +567,21 @@ byId('main').addEventListener('click', async event => {
     } else if (action.startsWith('material-file-')) {
       const [material] = await table('learning_materials','?select=title,object_path&id=eq.' + encodeURIComponent(action.slice(14)));
       await openMaterial(material,button.nextElementSibling);
-    } else if (action.startsWith('room-')) await enterRoom(workspaceData.rooms[Number(action.slice(5))].id);
+    } else if (/^room-\d+$/.test(action)) await enterRoom(workspaceData.rooms[Number(action.slice(5))].id);
     else if (action === 'leave') { classroom = null; clearInterval(workspaceData.roomPoll); await disconnectRoom(); refresh(); }
-    else if (['end-room','previous-section','next-section'].includes(action) && classroom && teacherMode()) {
-      const changes = action === 'end-room' ? {active:false} : {section: classroom.section + (action==='next-section' ? 1 : -1)};
+    else if (rehearsal && (['previous-section','next-section'].includes(action) || action.startsWith('room-jump-'))) {
+      const section = action.startsWith('room-jump-') ? Number(action.slice(10)) :
+        rehearsal.section + (action === 'next-section' ? 1 : -1);
+      if (Number.isInteger(section) && section>=0 && section<rehearsal.lesson.blocks.length) {
+        rehearsal.section = section; refresh();
+      }
+    }
+    else if ((['end-room','previous-section','next-section'].includes(action) || action.startsWith('room-jump-')) && classroom && teacherMode()) {
+      if (action === 'end-room' && !confirm('Завершить совместный урок?')) return;
+      const section = action.startsWith('room-jump-') ? Number(action.slice(10)) :
+        classroom.section + (action==='next-section' ? 1 : -1);
+      if (action !== 'end-room' && (!Number.isInteger(section) || section<0 || section>=classroom.lesson.blocks.length)) return;
+      const changes = action === 'end-room' ? {active:false} : {section};
       const [room] = await table('classroom_sessions','?id=eq.' + classroom.id,'PATCH',changes);
       classroom = room?.active ? room : null;
       if (!classroom) { clearInterval(workspaceData.roomPoll); await disconnectRoom(); }
@@ -531,7 +590,7 @@ byId('main').addEventListener('click', async event => {
     else if (action === 'flip' || action === 'next-card') {
       if (action === 'next-card') { cardIndex = (cardIndex + 1) % vocabulary.length; cardsFlipped=false; }
       else cardsFlipped = !cardsFlipped;
-      byId('main').innerHTML = dictionary();
+      render();
     }
   } catch (error) { workspaceStatus(error.message); }
   finally { button.disabled = false; }
@@ -540,13 +599,14 @@ byId('main').addEventListener('click', async event => {
 byId('main').addEventListener('submit', async event => {
   const form = event.target;
   const action = form.dataset.submit;
-  if (!action || !teacherMode()) return;
+  if (!action || (!teacherMode() && action !== 'room-chat')) return;
   event.preventDefault();
   const button = form.querySelector('button');
   button.disabled = true;
   const values = Object.fromEntries(new FormData(form));
   const teacher_id = studioOwner;
   try {
+    if (action.startsWith('room-')) { await handleRoomForm(action,form); return; }
     if (action === 'attach') {
       const material = workspaceData.lessonMaterials.find(m => m.id === values.material_id);
       if (!material || !studioDraft) return;
