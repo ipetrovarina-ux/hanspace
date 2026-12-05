@@ -15,3 +15,5 @@ In the library, open an authored lesson in **Виртуальный класс**
 The deployed Edge Function requires three Supabase secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, and `TELEGRAM_CRON_SECRET`. Store them in the project's Edge Function secrets. Register the webhook with BotFather's bot token using Telegram's `setWebhook` method and the corresponding webhook secret. Send scheduled POST requests from Supabase Cron every five minutes to the same function, with the cron secret in the `x-hanspace-cron-secret` header. Keep the header value in Vault. Use a distinct random secret for each purpose.
 
 Students generate a 20-minute code in **Telegram** and send `/start CODE` in a private chat with the bot. `/next` shows the next scheduled lesson and `/stop` disconnects reminders. Lesson times are presented in Moscow time.
+
+The tea photo in the café sample is [Cup of tea image.jpg](https://commons.wikimedia.org/wiki/File:Cup_of_tea_image.jpg) by Darakshanehaluddin, dedicated to the public domain under CC0.
