@@ -9,6 +9,62 @@ let liveChannel = null;
 let liveClient = null;
 let dictionaryQuery = '';
 let cardsFlipped = false;
+const sessionKey = 'hanspace-refresh-session';
+const pageKey = 'hanspace-current-page';
+
+function sessionState(key, value) {
+  try {
+    if (value === undefined) return sessionStorage.getItem(key);
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key,value);
+  } catch { /* Private browsing may disable session storage. */ }
+}
+
+async function openWorkspace(data, restore = false) {
+  token = data.access_token;
+  const profiles = await table('profiles','?select=role&id=eq.' + encodeURIComponent(data.user.id));
+  if (profiles.length !== 1 || !['teacher','student'].includes(profiles[0].role)) {
+    throw Error('У аккаунта пока нет доступа. Ученик может войти с кодом преподавателя.');
+  }
+  role = profiles[0].role === 'teacher' ? 'Преподаватель' : 'Ученик';
+  studioOwner = data.user.id;
+  if (data.refresh_token) sessionState(sessionKey,data.refresh_token);
+  const savedPage = sessionState(pageKey);
+  if (restore && (['Обзор','Календарь','Библиотека','Виртуальный класс','Домашние задания','Мой словарь','Абонементы','Telegram'].includes(savedPage) ||
+      (teacherMode() && ['Ученики','Финансы'].includes(savedPage)))) page = savedPage;
+  byId('account').textContent = role;
+  byId('login').hidden = true;
+  byId('logout').hidden = false;
+  byId('workspace').style.display = '';
+  render();
+}
+
+async function restoreWorkspace() {
+  const refreshToken = sessionState(sessionKey);
+  if (!refreshToken || byId('recovery').hidden === false) return;
+  const status = byId('loginStatus');
+  const submit = byId('loginForm').querySelector('button');
+  submit.disabled = true;
+  status.textContent = 'Восстанавливаем сеанс…';
+  try {
+    const response = await fetch(API + '/auth/v1/token?grant_type=refresh_token',{
+      method:'POST', headers:{apikey:KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:refreshToken}),
+    });
+    if (!response.ok) {
+      if (response.status < 500) sessionState(sessionKey,null);
+      throw Error('Не удалось восстановить сеанс. Войди снова.');
+    }
+    const data = await response.json();
+    if (data.refresh_token) sessionState(sessionKey,data.refresh_token);
+    await openWorkspace(data,true);
+    status.textContent = '';
+  } catch {
+    token = null;
+    status.textContent = 'Не удалось восстановить сеанс. Войди снова.';
+  } finally { submit.disabled = false; }
+}
+
 
 const dateFormat = new Intl.DateTimeFormat('ru', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
@@ -43,6 +99,13 @@ async function table(name, query = '', method = 'GET', body, prefer = 'return=re
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return response.status === 204 ? [] : response.json();
+}
+
+function displayRate(student) {
+  if (!student.currency || student.lesson_price == null) return '—';
+  const unit = student.rate_unit === 'hour' ? 'час' :
+    student.duration_minutes ? student.duration_minutes + ' мин' : 'урок';
+  return E(rubles(student.lesson_price,student.currency) + ' / ' + unit);
 }
 
 function readableTable(headings, rows) {
@@ -99,7 +162,7 @@ async function workspacePage(current) {
     const [, pairs] = await Promise.all([people(),table('pair_records')]);
     return panel(current, 'Карточки учеников и приглашения в HanSpace.', card('Мои ученики',
       readableTable(['Имя','Уровень','Ставка','Доступ'], workspaceData.people.map((s, i) => [
-        E(s.display_name), E(s.level || '—'), s.currency && s.lesson_price != null ? E(rubles(s.lesson_price, s.currency)) : '—',
+        E(s.display_name), E(s.level || '—'), displayRate(s),
         s.account_id ? 'Подключён' : control('invite-' + i, 'Код приглашения'),
       ] )) + '<p role="status" id="invite-result"></p>') +
       card('Парные занятия', readableTable(['Название','Расписание','Участников'], pairs.map(pair =>
@@ -178,16 +241,19 @@ async function workspacePage(current) {
     return (homework ? panel(current,'Назначенные материалы для самостоятельной работы.','') :
       teacher ? libraryView(true) : panel(current,'Твои учебные материалы.','')) + form +
       card('Файлы', readableTable(['Название','Тип','Действие'], materials.map((m,i) =>
-        [E(m.title), E(kinds[m.kind]), control('download-' + i, 'Скачать')])));
+        [E(m.title), E(kinds[m.kind]), control('download-' + i, 'Скачать') +
+          (teacher && canAttach(m) ? control('attach-' + i, 'Добавить в урок') : '')])));
   }
   if (current === 'Виртуальный класс') {
     if (classroom) return classroomView();
-    if (teacher) await people();
+    if (teacher) await Promise.all([people(),cloudLessons()]);
+    const eligibleAccounts = teacher ? accountOptions() : '';
     const rooms = await table('classroom_sessions','?select=id,created_at,student_account_id&active=eq.true&order=created_at.desc');
     workspaceData.rooms = rooms;
     return panel(current,'Вместе открывайте урок и переходите между заданиями.', (teacher && studioDraft?.blocks?.length ?
-      card('Открыть совместный урок', '<form data-submit="classroom" class="workspace-form"><label>Ученик<select name="student_account_id" required>' +
-        accountOptions() + '</select></label><button class="primary">Начать: ' + E(studioDraft.title) + '</button></form>') : '') +
+      card('Открыть совместный урок', eligibleAccounts ? '<form data-submit="classroom" class="workspace-form"><label>Ученик<select name="student_account_id" required>' +
+        eligibleAccounts + '</select></label><button class="primary">Начать: ' + E(studioDraft.title) + '</button></form>' :
+        '<p>Чтобы начать, пригласи ученика в HanSpace.</p>' + control('class-invitations','Открыть список учеников')) : '') +
       card('Открытые классы', rooms.length ? rooms.map((room,i) => '<p>' + E(dateFormat.format(new Date(room.created_at))) +
         ' ' + control('room-' + i, 'Войти') + '</p>').join('') : '<p>Открытых классов пока нет.</p>') +
       (teacher && studioDraft?.blocks?.length ? studioClassView() : ''));
@@ -245,6 +311,55 @@ studioSave = async function () {
     workspaceStatus('Урок сохранён.');
   } catch (error) { workspaceStatus(error.message); }
 };
+
+function canAttach(material) {
+  return material && ['presentation','textbook'].includes(material.kind);
+}
+
+function materialBlock(material) {
+  return {type:'Материал',text:material.title,material_id:material.id,answer:'',options:''};
+}
+
+function lessonPicker() {
+  return card('Добавить из библиотеки','<form class="workspace-form" data-submit="attach">' +
+    '<label>Презентация или PDF<select name="material_id" required><option value="">Выбери файл</option>' +
+    (workspaceData.lessonMaterials || []).map(m => '<option value="' + attribute(m.id) + '">' + E(m.title) + '</option>').join('') +
+    '</select></label><button type="submit">Добавить в урок</button></form>');
+}
+
+const originalExtraPreview = studioExtraPreview;
+studioExtraPreview = function (block,index) {
+  return block.type === 'Материал' && /^[a-f0-9-]{36}$/i.test(block.material_id || '') ?
+    control('material-file-' + block.material_id,'Открыть файл') + '<div class="material-preview"></div>' :
+    originalExtraPreview(block,index);
+};
+
+async function openMaterial(material, preview) {
+  if (!material) throw Error('Файл недоступен.');
+  const extension = material.object_path.split('.').at(-1);
+  const path = material.object_path.split('/').map(encodeURIComponent).join('/');
+  const response = await requestData('/storage/v1/object/authenticated/hanspace-materials/' + path,{cache:'no-store'});
+  const url = URL.createObjectURL(await response.blob());
+  if (preview && extension === 'pdf') {
+    const frame = document.createElement('iframe');
+    frame.title = 'Просмотр PDF';
+    frame.className = 'lesson-pdf';
+    frame.src = url;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = material.title + '.pdf';
+    link.textContent = 'Скачать PDF';
+    if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+    preview.dataset.objectUrl = url;
+    preview.replaceChildren(link,frame);
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = material.title + '.' + extension;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),15000);
+}
 
 function classroomView() {
   const lesson = classroom.lesson;
@@ -306,6 +421,10 @@ function workspaceStatus(message) {
 render = function () {
   if (!token) return originalRender();
   const current = page, request = ++viewRequest;
+  sessionState(pageKey,current);
+  for (const preview of byId('main').querySelectorAll('[data-object-url]')) {
+    URL.revokeObjectURL(preview.dataset.objectUrl);
+  }
   originalRender();
   if (!teacherMode() && !byId('nav').querySelector('[data-library]')) {
     const library = document.createElement('button');
@@ -314,7 +433,20 @@ render = function () {
     library.onclick = () => go('Библиотека'); byId('nav').append(library);
   }
   if (current === 'Мой словарь') { byId('main').innerHTML = dictionary(); return; }
-  if (current === 'Конструктор') return;
+  if (current === 'Конструктор') {
+    if (teacherMode() && studioDraft?.blocks?.length) {
+      byId('main').querySelector('.studio-actions')?.insertAdjacentHTML('beforeend',control('open-class','Открыть в виртуальном классе'));
+    }
+    if (teacherMode() && !studioPreview) {
+      table('learning_materials','?select=id,title,kind&kind=in.(presentation,textbook)&order=title')
+        .then(materials => {
+          if (request !== viewRequest) return;
+          workspaceData.lessonMaterials = materials;
+          byId('main').insertAdjacentHTML('beforeend',lessonPicker());
+        }).catch(error => { if (request === viewRequest) workspaceStatus(error.message); });
+    }
+    return;
+  }
   byId('main').innerHTML = '<p role="status" class="quiet">Загружаем…</p>';
   (async () => {
     if (current === 'Библиотека' && teacherMode()) await cloudLessons();
@@ -328,6 +460,9 @@ render = function () {
 };
 
 signOut = async function () {
+  sessionState(sessionKey,null);
+  sessionState(pageKey,null);
+  for (const preview of byId('main').querySelectorAll('[data-object-url]')) URL.revokeObjectURL(preview.dataset.objectUrl);
   viewRequest++; classroom = null;
   clearInterval(workspaceData.roomPoll);
   for (const key of Object.keys(workspaceData)) delete workspaceData[key];
@@ -362,6 +497,8 @@ byId('main').addEventListener('click', async event => {
   try {
     if (action === 'calendar') go('Календарь');
     else if (action === 'retry') refresh();
+    else if (action === 'open-class') go('Виртуальный класс');
+    else if (action === 'class-invitations') go('Ученики');
     else if (action === 'telegram-code') {
       const code = await table('rpc/get_telegram_code','','POST',{});
       byId('telegram-code').textContent = 'Отправь боту HanSpace команду /start ' + code + ' в течение 20 минут.';
@@ -371,11 +508,17 @@ byId('main').addEventListener('click', async event => {
       const code = await table('rpc/create_student_invite','','POST',{record_id:student.id});
       byId('invite-result').textContent = 'Код для ученика, действует 7 дней: ' + code;
     } else if (action.startsWith('download-')) {
-      const m = workspaceData.materials[Number(action.slice(9))];
-      const response = await requestData('/storage/v1/object/authenticated/hanspace-materials/' + m.object_path.split('/').map(encodeURIComponent).join('/'));
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a'); link.href = url; link.download = m.title + '.' + m.object_path.split('.').at(-1);
-      link.click(); setTimeout(() => URL.revokeObjectURL(url),3000);
+      await openMaterial(workspaceData.materials[Number(action.slice(9))]);
+    } else if (action.startsWith('attach-') && teacherMode()) {
+      const material = workspaceData.materials[Number(action.slice(7))];
+      if (!canAttach(material)) return;
+      if (!studioDraft || studioDraft === classroom?.lesson) studioDraft = {id:crypto.randomUUID(),title:material.title,level:'HSK 1',blocks:[]};
+      studioDraft.blocks.push(materialBlock(material));
+      studioPreview = false;
+      go('Конструктор');
+    } else if (action.startsWith('material-file-')) {
+      const [material] = await table('learning_materials','?select=title,object_path&id=eq.' + encodeURIComponent(action.slice(14)));
+      await openMaterial(material,button.nextElementSibling);
     } else if (action.startsWith('room-')) await enterRoom(workspaceData.rooms[Number(action.slice(5))].id);
     else if (action === 'leave') { classroom = null; clearInterval(workspaceData.roomPoll); await disconnectRoom(); refresh(); }
     else if (['end-room','previous-section','next-section'].includes(action) && classroom && teacherMode()) {
@@ -404,6 +547,12 @@ byId('main').addEventListener('submit', async event => {
   const values = Object.fromEntries(new FormData(form));
   const teacher_id = studioOwner;
   try {
+    if (action === 'attach') {
+      const material = workspaceData.lessonMaterials.find(m => m.id === values.material_id);
+      if (!material || !studioDraft) return;
+      studioDraft.blocks.push(materialBlock(material));
+      refresh();
+    }
     if (action === 'payment') await table('payment_records','','POST',{...values,teacher_id,amount:Number(values.amount)});
     if (action === 'subscription') await table('subscription_records','','POST',{
       ...values,teacher_id,amount:values.amount ? Number(values.amount) : null,total_lessons:Number(values.total_lessons),used_lessons:0,
@@ -450,3 +599,5 @@ byId('register').addEventListener('click', async event => {
   } catch (error) { status.textContent = error.message; }
   finally { event.target.disabled = false; }
 });
+
+restoreWorkspace();

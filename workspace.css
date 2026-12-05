@@ -35,3 +35,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   #main .workspace-form > * { flex:1 1 145px; }
   #main .workspace-hero { flex-wrap:wrap; }
 }
+
+.material-preview:empty { display:none; }
+.material-preview { margin-top:12px; }
+.lesson-pdf { display:block; width:100%; min-height:65vh; margin-top:8px; border:1px solid var(--workspace-line); border-radius:12px; }
+.table-scroll td button + button { margin-left:8px; }
