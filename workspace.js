@@ -141,24 +141,57 @@ function refresh() {
   render();
 }
 
+const materialKinds = {presentation:'Презентации',homework:'Домашние задания',textbook:'Учебные материалы',audio:'Аудио'};
+const shortcut = (label,target) => '<button type="button" data-go="' + target + '">' + E(label) + '</button>';
+
+async function dashboard(teacher) {
+  const [names, upcoming, rooms, homework, words] = await Promise.all([
+    people(),
+    table('lesson_records','?select=starts_at,student_id&status=eq.planned&starts_at=gte.' +
+      encodeURIComponent(new Date().toISOString()) + '&order=starts_at&limit=1'),
+    table('classroom_sessions','?select=id&active=eq.true&limit=1'),
+    teacher ? [] : table('learning_materials','?select=title&kind=eq.homework&order=created_at.desc&limit=1'),
+    teacher ? [] : table('classroom_vocabulary','?select=hanzi&order=created_at.desc&limit=4'),
+  ]);
+  const next = upcoming[0];
+  const headline = rooms.length ? 'Класс открыт' : next && teacher ? (names[next.student_id] || 'Ближайший урок') : 'Ближайший урок';
+  const detail = next ? dateFormat.format(new Date(next.starts_at)) + ' по Москве' : rooms.length ? 'Можно присоединиться к занятию.' : 'Запланированных уроков пока нет.';
+  const links = teacher ? [
+    ['Библиотека','Презентации, учебники и PDF','Библиотека'],
+    ['Мастерская','Собери урок из заданий и материалов','Конструктор'],
+    ['Ученики','Карточки, ставки и приглашения','Ученики'],
+  ] : [
+    ['Домашнее задание',homework[0]?.title || 'Назначенных заданий пока нет','Домашние задания'],
+    ['Слова с уроков',words.map(word=>word.hanzi).join(' · ') || 'Слова появятся после урока','Мой словарь'],
+    ['Материалы','Файлы от преподавателя','Библиотека'],
+  ];
+  return '<header class="workspace-heading"><h1>' + (teacher ? 'Кабинет преподавателя' : 'Мой кабинет') +
+    '</h1></header><div class="han-dashboard"><section class="han-next"><div><p>Расписание</p><h2>' + E(headline) +
+    '</h2><p>' + E(detail) + '</p>' + (rooms.length ? shortcut('Войти в класс','Виртуальный класс') : shortcut('Открыть расписание','Календарь')) +
+    '</div><span lang="zh" aria-hidden="true">学</span></section><div class="han-quick">' +
+    links.map(([title,detail,target])=>'<section><h2>' + E(title) + '</h2><p>' + E(detail) +
+      '</p>' + shortcut('Открыть: ' + title,target) + '</section>').join('') + '</div></div>';
+}
+
+function materialGallery(items,teacher,homework) {
+  if (!items.length) return '<p class="quiet">В этом разделе пока нет файлов.</p>';
+  const types = Object.keys(materialKinds).filter(kind => items.some(item => item.kind === kind));
+  return '<div class="material-gallery">' + (homework ? '' : '<label>Тип материала<select data-material-kind>' +
+    '<option value="">Все материалы</option>' + types.map(kind=>'<option value="' + kind + '">' + materialKinds[kind] + '</option>').join('') +
+    '</select></label>') + '<div class="material-cards">' + items.map((m,i)=>{
+      const ext = (m.object_path || '').split('.').pop().toLowerCase();
+      return '<article data-kind="' + attribute(m.kind) + '"><div class="material-cover"><span>' +
+        E(ext.toUpperCase()) + '</span><small>' + E(materialKinds[m.kind] || 'Материалы') +
+        '</small></div><h3>' + E(m.title) + '</h3><div class="material-actions">' +
+        (ext === 'pdf' ? control('preview-file-' + i,'Посмотреть PDF') : '') +
+        control('download-' + i,'Скачать') + (teacher && canAttach(m) ? control('attach-' + i,'Добавить в урок') : '') +
+        '</div><div class="material-preview"></div></article>';
+    }).join('') + '</div></div>';
+}
+
 async function workspacePage(current) {
   const teacher = teacherMode();
-  if (current === 'Обзор') {
-    await people();
-    const upcoming = await table('lesson_records', '?select=starts_at&status=eq.planned&starts_at=gte.' +
-      encodeURIComponent(new Date().toISOString()) + '&order=starts_at&limit=1');
-    const links = teacher
-      ? [['Ученики','◎'],['Календарь','▦'],['Библиотека','▤'],['Конструктор','✎']]
-      : [['Календарь','▦'],['Виртуальный класс','◉'],['Домашние задания','✓'],['Мой словарь','文']];
-    return '<div class="workspace-hero"><div><p>' + (teacher ? 'Кабинет преподавателя' : 'Кабинет ученика') +
-      '</p><h1>你好！ Добро пожаловать</h1><p>' +
-      (upcoming.length ? 'Следующий урок — ' + E(dateFormat.format(new Date(upcoming[0].starts_at))) + ' по Москве' : 'Ближайших уроков пока нет.') +
-      '</p>' + control('calendar','Открыть расписание') +
-      '</div><span lang="zh" aria-hidden="true">学</span></div><div class="workspace-links">' +
-      links.map(([title, icon], index) => '<button type="button" data-go="' + title +
-        '"><span aria-hidden="true">' + icon + '</span>' + E(title === 'Конструктор' ? 'Мастерская уроков' : title) + '</button>').join('') +
-      '</div>';
-  }
+  if (current === 'Обзор') return dashboard(teacher);
   if (current === 'Ученики' && teacher) {
     const [, pairs] = await Promise.all([people(),table('pair_records')]);
     return panel(current, 'Карточки учеников и приглашения в HanSpace.', card('Мои ученики',
@@ -231,19 +264,17 @@ async function workspacePage(current) {
     const homework = current === 'Домашние задания';
     const materials = await table('learning_materials', '?select=*&order=created_at.desc' + (homework ? '&kind=eq.homework' : ''));
     workspaceData.materials = materials;
-    const kinds = { presentation:'Презентация', homework:'Домашнее задание', textbook:'Учебник', audio:'Аудио' };
     const form = teacher ? card('Добавить файл', '<form class="workspace-form" data-submit="material">' +
       '<label>Название<input name="title" maxlength="255" required></label><label>Тип<select name="kind">' +
-      Object.entries(kinds).filter(([key]) => !homework || key === 'homework').map(([key, value]) =>
+      Object.entries(materialKinds).filter(([key]) => !homework || key === 'homework').map(([key, value]) =>
         '<option value="' + key + '">' + value + '</option>').join('') + '</select></label>' +
       '<label>Доступ<select name="student_account_id"><option value="">Только преподаватель</option>' + accountOptions() +
       '</select></label><label>Файл<input type="file" name="file" accept=".pdf,.pptx,.ogg,.mp3,.m4a" required></label>' +
       '<button class="primary">Сохранить файл</button></form>') : '';
     return (homework ? panel(current,'Назначенные материалы для самостоятельной работы.','') :
       teacher ? libraryView(true) : panel(current,'Твои учебные материалы.','')) + form +
-      card('Файлы', readableTable(['Название','Тип','Действие'], materials.map((m,i) =>
-        [E(m.title), E(kinds[m.kind]), control('download-' + i, 'Скачать') +
-          (teacher && canAttach(m) ? control('attach-' + i, 'Добавить в урок') : '')])));
+      card('Файлы', materialGallery(materials,teacher,homework));
+
   }
   if (current === 'Виртуальный класс') {
     if (classroom || rehearsal) return liveClassroomView(classroom || rehearsal);
@@ -509,6 +540,11 @@ byId('main').addEventListener('input', event => {
 });
 
 byId('main').addEventListener('change', async event => {
+  if (event.target.matches('[data-material-kind]')) {
+    const kind = event.target.value;
+    for (const entry of event.target.closest('.material-gallery').querySelectorAll('[data-kind]')) entry.hidden = Boolean(kind && entry.dataset.kind !== kind);
+    return;
+  }
   if (!event.target.dataset.lesson || !teacherMode()) return;
   try {
     await table('lesson_records','?id=eq.' + encodeURIComponent(event.target.dataset.lesson),'PATCH',{status:event.target.value});
@@ -555,6 +591,8 @@ byId('main').addEventListener('click', async event => {
       const student = workspaceData.people[Number(action.slice(7))];
       const code = await table('rpc/create_student_invite','','POST',{record_id:student.id});
       byId('invite-result').textContent = 'Код для ученика, действует 7 дней: ' + code;
+    } else if (action.startsWith('preview-file-')) {
+      await openMaterial(workspaceData.materials[Number(action.slice(13))],button.closest('article').querySelector('.material-preview'));
     } else if (action.startsWith('download-')) {
       await openMaterial(workspaceData.materials[Number(action.slice(9))]);
     } else if (action.startsWith('attach-') && teacherMode()) {
