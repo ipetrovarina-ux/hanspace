@@ -9,7 +9,7 @@ let roomFocus = false;
 let roomTimer = null;
 
 function beginRoomTools(id) {
-  roomState = {id,messages:[],tools:{...blankTools},words:[],drafts:{},loaded:false};
+  roomState = {id,messages:[],tools:{...blankTools},words:[],drafts:{},loaded:false,studentView:'lesson',studentSection:null,homework:null};
   roomTab = 'plan';
   roomFocus = false;
   clearInterval(roomTimer);
@@ -70,8 +70,8 @@ function roomPanel(blocks,index) {
     const style = i === index ? ' class="room-current" aria-current="step"' : '';
     const entry = '<span class="room-step">' + (i+1) + '</span><span><strong>' + title + '</strong>' +
       (context ? '<small>' + E(context) + '</small>' : '') + '</span>';
-    return '<li' + style + '>' + (teacherMode() ?
-      '<button type="button" data-action="room-jump-' + i + '"' + (i === index ? ' disabled' : '') + '>' + entry + '</button>' : entry) + '</li>';
+    return '<li' + style + '>' + '<button type="button" data-action="' + (teacherMode() ? 'room-jump-' : 'student-section-') + i + '"' +
+      (i === index ? ' disabled' : '') + '>' + entry + '</button>' + '</li>';
   }).join('') + '</ol>';
   if (roomTab === 'chat') return '<h2>Чат урока</h2><div id="classroom-messages" class="room-messages" role="log" aria-label="Сообщения">' +
     roomChatList() + '</div><form data-submit="room-chat" class="room-chat-form">' +
@@ -95,14 +95,34 @@ function roomPanel(blocks,index) {
       '<button>Применить подсказки</button></form>' : '');
 }
 
+function studentClassSection(room) {
+  const count = room.lesson.blocks.length;
+  return Math.max(0,Math.min(roomState?.studentSection ?? room.section ?? 0,count-1));
+}
+
+function classStudyNav(isHomework) {
+  return '<nav class="class-study-nav" aria-label="Урок и домашнее задание">' +
+    '<button type="button" data-action="student-lesson" aria-pressed="' + !isHomework + '">Урок</button>' +
+    '<button type="button" data-action="student-homework" aria-pressed="' + isHomework + '">Домашнее задание</button></nav>';
+}
+
+function classHomeworkView() {
+  const materials = roomState?.homework;
+  return '<section class="class-stage class-homework" aria-label="Домашнее задание"><h2>Домашнее задание</h2><p>Материалы, назначенные тебе преподавателем.</p>' +
+    (materials ? materialGallery(materials,false,true) : '<p role="status">Загружаю задания…</p>') +
+    '<p>' + control('student-lesson','Вернуться к уроку') + '</p></section>';
+}
+
 function liveClassroomView(room) {
   const lesson = room.lesson;
   const blocks = Array.isArray(lesson.blocks) ? lesson.blocks : [];
   if (!blocks.length) return panel('Виртуальный класс','В уроке пока нет заданий.',control('leave','Выйти'));
-  const index = Math.min(room.section,blocks.length-1);
+  const student = !teacherMode() && !room.preview;
+  const homework = student && roomState?.studentView === 'homework';
+  const index = student ? studentClassSection(room) : Math.min(room.section,blocks.length-1);
   const block = blocks[index];
   studioDraft = lesson;
-  const status = room.preview ? 'Предпросмотр преподавателя' : teacherMode() ? 'Ученик видит выбранное задание' : 'Задание выбирает преподаватель';
+  const status = room.preview ? 'Предпросмотр преподавателя' : teacherMode() ? 'Ученик видит выбранное задание' : roomState?.studentSection == null ? 'Секция преподавателя' : 'Самостоятельный просмотр';
   const clock = roomClock();
   return '<div class="live-class' + (roomFocus ? ' class-focus' : '') + '">' +
     '<header class="class-header"><div><p class="class-kicker">Совместный урок · ' + E(lesson.level || 'Китайский') +
@@ -110,11 +130,13 @@ function liveClassroomView(room) {
     '</p></div><div class="class-header-controls"><time id="classroom-clock"' + (clock ? '' : ' hidden') + '>' + clock + '</time>' +
     control('room-focus',roomFocus ? 'Вернуть инструменты' : 'Фокус') +
     control(room.preview ? 'class-exit-preview' : teacherMode() ? 'end-room' : 'leave',room.preview ? 'К списку уроков' : teacherMode() ? 'Завершить класс' : 'Выйти') + '</div></header>' +
-    '<div class="class-grid"><section class="class-stage" aria-label="Текущее задание"><p class="stage-label">' +
+    (student ? classStudyNav(homework) : '') + (homework ? classHomeworkView() : '') +
+    '<div class="class-grid"' + (homework ? ' hidden' : '') + '><section class="class-stage" aria-label="Текущее задание"><p class="stage-label">' +
     E(block.type ?? 'Задание') + '</p><p class="lesson-text" lang="zh">' + E(block.text ?? '') + '</p>' +
-    studioExtraPreview(block,index) + (teacherMode() ?
-      '<div class="class-step-controls">' + (index > 0 ? control('previous-section','← Назад') : '') +
-      (index+1 < blocks.length ? control('next-section','Дальше →') : '') + '</div>' : '') +
+    studioExtraPreview(block,index) + '<div class="class-step-controls">' +
+      (index > 0 ? control(student ? 'student-section-' + (index-1) : 'previous-section','← Назад') : '') +
+      (index+1 < blocks.length ? control(student ? 'student-section-' + (index+1) : 'next-section','Далее →') : '') +
+      (student && roomState?.studentSection != null ? control('student-follow','К секции преподавателя') : '') + '</div>' +
     '</section>' + ('<aside class="class-tools" aria-label="Инструменты"' + (roomFocus ? ' hidden' : '') + '><div class="class-tabs" role="group" aria-label="Раздел">' +
     (room.preview ? roomTabs.slice(0,1) : roomTabs).map(([key,label]) => '<button type="button" data-action="room-tab-' + key +
       '" aria-pressed="' + (roomTab===key) + '">' + label + '</button>').join('') +

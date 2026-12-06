@@ -167,7 +167,7 @@ async function dashboard(teacher) {
   ];
   return '<header class="workspace-heading"><h1>' + (teacher ? 'Кабинет преподавателя' : 'Мой кабинет') +
     '</h1></header><div class="han-dashboard"><section class="han-next"><div><p>Расписание</p><h2>' + E(headline) +
-    '</h2><p>' + E(detail) + '</p>' + (rooms.length ? shortcut('Войти в класс','Виртуальный класс') : shortcut('Открыть расписание','Календарь')) +
+    '</h2><p>' + E(detail) + '</p>' + (teacher ? (rooms.length ? shortcut('Войти в класс','Виртуальный класс') : shortcut('Открыть расписание','Календарь')) : shortcut('Открыть класс','Виртуальный класс')) +
     '</div><span lang="zh" aria-hidden="true">学</span></section><div class="han-quick">' +
     links.map(([title,detail,target])=>'<section><h2>' + E(title) + '</h2><p>' + E(detail) +
       '</p>' + shortcut('Открыть: ' + title,target) + '</section>').join('') + '</div></div>';
@@ -284,7 +284,9 @@ async function workspacePage(current) {
         '<button type="button" data-action="class-pick-' + i + '"><strong>' + E(lesson.title) + '</strong><small>' +
         E(lesson.level) + ' · Заданий: ' + lesson.blocks.length + '</small></button>'
       ).join('') + '</div>' : '<p class="quiet">Сохрани урок в мастерской, чтобы открыть его здесь.</p>') + '</section>' : '';
-    return title + '<div class="class-hub-grid">' + start + active + material + '</div>';
+    const studentLinks = teacher ? '' : '<section class="class-hub-card"><h2>Мой класс</h2><p>Расписание и задания доступны даже вне занятия.</p><div class="class-hub-actions">' +
+      shortcut('Расписание','Календарь') + shortcut('Домашние задания','Домашние задания') + '</div></section>';
+    return title + '<div class="class-hub-grid">' + start + active + studentLinks + material + '</div>';
   }
   if (current === 'Telegram') return contactView(teacher);
   return null;
@@ -573,6 +575,27 @@ byId('main').addEventListener('click', async event => {
       rehearsal = {lesson:studioDraft,section:0,preview:true};
       roomTab = 'plan'; roomFocus = false; refresh();
     } else if (action === 'class-exit-preview') { rehearsal = null; refresh(); }
+    else if (!teacherMode() && classroom && roomState && ['student-homework','student-lesson','student-follow'].includes(action)) {
+      const state = roomState;
+      if (action === 'student-homework') {
+        const index = studentClassSection(classroom);
+        if (state.homework === null) {
+          state.homework = await table('learning_materials','?select=*&kind=eq.homework&order=created_at.desc');
+          if (roomState !== state || page !== 'Виртуальный класс') return;
+        }
+        state.studentSection = index;
+        state.studentView = 'homework';
+      } else {
+        if (action === 'student-follow') state.studentSection = null;
+        state.studentView = 'lesson';
+      }
+      if (page === 'Виртуальный класс') refresh();
+    } else if (!teacherMode() && classroom && roomState && /^student-section-\d+$/.test(action)) {
+      const index = Number(action.slice(16));
+      if (index >= 0 && index < classroom.lesson.blocks.length) {
+        roomState.studentSection = index; refresh();
+      }
+    }
     else if (action === 'room-focus') toggleRoomFocus(button);
     else if (action.startsWith('room-tab-')) selectRoomTab(action.slice(9),button);
     else if (action.startsWith('room-say-')) {
@@ -592,10 +615,11 @@ byId('main').addEventListener('click', async event => {
       const student = workspaceData.people[Number(action.slice(7))];
       const code = await table('rpc/create_student_invite','','POST',{record_id:student.id});
       byId('invite-result').textContent = 'Код для ученика, действует 7 дней: ' + code;
-    } else if (action.startsWith('preview-file-')) {
-      await openMaterial(workspaceData.materials[Number(action.slice(13))],button.closest('article').querySelector('.material-preview'));
-    } else if (action.startsWith('download-')) {
-      await openMaterial(workspaceData.materials[Number(action.slice(9))]);
+    } else if (action.startsWith('preview-file-') || action.startsWith('download-')) {
+      const preview = action.startsWith('preview-file-');
+      const files = button.closest('.class-homework') ? roomState?.homework : workspaceData.materials;
+      await openMaterial(files?.[Number(action.slice(preview ? 13 : 9))],
+        preview ? button.closest('article').querySelector('.material-preview') : undefined);
     } else if (action.startsWith('attach-') && teacherMode()) {
       const material = workspaceData.materials[Number(action.slice(7))];
       if (!canAttach(material)) return;

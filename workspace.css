@@ -154,3 +154,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .upload-drop small {overflow-wrap:anywhere;max-width:100%}
 .han-sample img {display:block;width:100%;height:125px;object-fit:cover;object-position:50% 45%;border-radius:10px;margin:10px 0}
 .cafe-lesson-image {display:block;width:min(100%,560px);height:clamp(210px,38vw,360px);object-fit:cover;object-position:50% 45%;border-radius:14px}
+
+/* Student classroom navigation */
+.class-study-nav {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.class-study-nav button,.class-step-controls button,.class-homework button {min-height:44px}
+.class-study-nav button[aria-pressed="true"] {background:var(--workspace-blue);color:#fff;border-color:var(--workspace-blue)}
+.live-class .class-grid[hidden] {display:none}
+.class-homework {min-height:0}
+.class-homework h2 {margin-top:0}
+.class-step-controls {flex-wrap:wrap}
