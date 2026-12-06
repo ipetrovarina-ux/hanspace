@@ -5,6 +5,7 @@ const originalSignOut = signOut;
 const workspaceData = {};
 let viewRequest = 0;
 let classroom = null;
+let selectedClassId = null;
 let rehearsal = null;
 let liveChannel = null;
 let liveClient = null;
@@ -31,7 +32,8 @@ async function openWorkspace(data, restore = false) {
   studioOwner = data.user.id;
   if (data.refresh_token) sessionState(sessionKey,data.refresh_token);
   const savedPage = sessionState(pageKey);
-  if (restore && (['Обзор','Календарь','Библиотека','Виртуальный класс','Домашние задания','Мой словарь','Абонементы','Telegram'].includes(savedPage) ||
+  if (!teacherMode()) page = 'Классы';
+  if (restore && (['Обзор','Классы','Календарь','Библиотека','Виртуальный класс','Домашние задания','Мой словарь','Абонементы','Telegram'].includes(savedPage) ||
       (teacherMode() && ['Ученики','Финансы'].includes(savedPage)))) page = savedPage;
   byId('account').textContent = role;
   byId('login').hidden = true;
@@ -189,9 +191,47 @@ function materialGallery(items,teacher,homework) {
     }).join('') + '</div></div>';
 }
 
+const classPostLabels = {lesson:'Уроки',homework:'Домашние задания',project:'Проекты'};
+
+async function permanentClasses(teacher) {
+  await people();
+  const records = workspaceData.people;
+  if (!teacher && records.length === 1) selectedClassId = records[0].id;
+  const record = records.find(item => item.id === selectedClassId);
+  if (!record) {
+    return panel('Мои классы','У каждого ученика свой класс с уроками, домашними заданиями и проектами.',
+      records.length ? '<div class="class-hub-grid">' + records.map((item,i) =>
+        '<section class="class-hub-card"><h2>' + E(item.display_name) + '</h2><p>' +
+        E(item.level || 'Индивидуальный класс') + ' · ' + (item.account_id ? 'Подключён' : 'Ожидает подключения') +
+        '</p>' + control('permanent-class-' + i,'Открыть класс') + '</section>').join('') + '</div>'
+      : '<p class="quiet">Класс появится после входа по приглашению преподавателя.</p>');
+  }
+  const posts = await table('class_posts','?select=kind,title,body&student_record_id=eq.' +
+    encodeURIComponent(record.id) + '&order=created_at.desc,id.desc');
+  const form = teacher ? '<details class="card"><summary>Закрепить задание или материал</summary><form data-submit="class-post" class="workspace-form">' +
+    '<label>Раздел<select name="kind"><option value="lesson">Урок</option><option value="homework">Домашнее задание</option><option value="project">Проект</option></select></label>' +
+    '<label>Название<input name="title" maxlength="120" required></label><label>Содержание<textarea name="body" maxlength="6000" rows="4" required></textarea></label>' +
+    '<button class="primary">Закрепить</button></form></details>' : '';
+  const roomLink = record.account_id ?
+    shortcut(teacher ? 'Подготовить совместный урок' : 'Открыть виртуальный урок','Виртуальный класс') :
+    teacher ? control('invite-' + records.indexOf(record),'Получить код приглашения') : '';
+  const sections = Object.entries(classPostLabels).map(([key,label]) => {
+    const items = posts.filter(post => post.kind === key);
+    return card(label,items.length ? items.map(post => '<details class="package-card"><summary><strong>' +
+      E(post.title) + '</strong></summary><p>' + E(post.body).replace(/\n/g,'<br>') + '</p></details>').join('') :
+      '<p class="quiet">В этом разделе пока ничего не закреплено.</p>');
+  }).join('');
+  return panel(teacher ? 'Класс · ' + record.display_name : 'Мой класс',
+    record.level ? 'Индивидуальный класс · ' + record.level : 'Индивидуальный класс',
+    '<div class="class-hub-actions">' + (teacher || records.length > 1 ? control('permanent-classes','Все классы') : '') +
+    roomLink + (teacher ? '' : shortcut('Файлы домашней работы','Домашние задания')) +
+    '</div><p role="status" id="invite-result"></p>' + form + sections);
+}
+
 async function workspacePage(current) {
   const teacher = teacherMode();
   if (current === 'Обзор') return dashboard(teacher);
+  if (current === 'Классы') return permanentClasses(teacher);
   if (current === 'Ученики' && teacher) {
     const [, pairs] = await Promise.all([people(),table('pair_records')]);
     const active = workspaceData.people.find(student=>student.id===selectedStudent);
@@ -503,6 +543,7 @@ signOut = async function () {
   sessionState(sessionKey,null);
   sessionState(pageKey,null);
   for (const preview of byId('main').querySelectorAll('[data-object-url]')) URL.revokeObjectURL(preview.dataset.objectUrl);
+  selectedClassId = null;
   selectedStudent = null; financePeriod = moscowDate().slice(0,7);
   viewRequest++; classroom = null; rehearsal = null;
   clearInterval(workspaceData.roomPoll);
@@ -546,6 +587,11 @@ byId('main').addEventListener('click', async event => {
   try {
     if (action === 'calendar') go('Календарь');
     else if (action === 'retry') refresh();
+    else if (action === 'permanent-classes') { selectedClassId = null; refresh(); }
+    else if (/^permanent-class-\d+$/.test(action)) {
+      selectedClassId = workspaceData.people[Number(action.slice(16))]?.id ?? null;
+      refresh();
+    }
     else if (teacherMode() && action.startsWith('student-card-')) {
       selectedStudent = workspaceData.people[Number(action.slice(13))]?.id;
       go('Ученики');
@@ -670,6 +716,13 @@ byId('main').addEventListener('submit', async event => {
   const teacher_id = studioOwner;
   try {
     if (action.startsWith('room-')) { await handleRoomForm(action,form); return; }
+    if (action === 'class-post') {
+      const record = workspaceData.people.find(item => item.id === selectedClassId);
+      if (!record || !Object.hasOwn(classPostLabels,values.kind)) return;
+      const title = values.title.trim(), body = values.body.trim();
+      if (!title || !body) throw Error('Добавь название и содержание.');
+      await table('class_posts','','POST',{student_record_id:record.id,kind:values.kind,title,body});
+    }
     if (action === 'attach') {
       const material = workspaceData.lessonMaterials.find(m => m.id === values.material_id);
       if (!material || !studioDraft) return;
