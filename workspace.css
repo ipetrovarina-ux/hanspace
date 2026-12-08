@@ -163,3 +163,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .class-homework {min-height:0}
 .class-homework h2 {margin-top:0}
 .class-step-controls {flex-wrap:wrap}
+
+.chat-language[hidden] {display:none}
+.chat-language {margin:8px 0;padding:10px;border:1px solid #c6dbf7;border-radius:10px;background:#fff;overflow-wrap:anywhere}
+.chat-language p {margin:4px 0}
+.chat-language ul {padding-inline-start:20px;margin:6px 0}
+.chat-language-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.room-message [data-action="chat-language"],.chat-language-actions button {min-height:44px}

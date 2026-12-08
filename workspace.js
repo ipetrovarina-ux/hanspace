@@ -644,6 +644,8 @@ byId('main').addEventListener('click', async event => {
     }
     else if (action === 'room-focus') toggleRoomFocus(button);
     else if (action.startsWith('room-tab-')) selectRoomTab(action.slice(9),button);
+    else if (action === 'chat-language') showChatLanguage(button);
+    else if (action === 'chat-speak') speakChinese(button.closest('.chat-language').dataset.hanzi);
     else if (action.startsWith('room-say-')) {
       const words = page === 'Мой словарь' ? workspaceData.savedWords : roomState?.words;
       const word = words?.[Number(action.slice(9))];

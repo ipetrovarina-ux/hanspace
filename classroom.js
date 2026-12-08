@@ -50,12 +50,18 @@ function roomWords(words, tools = blankTools) {
   ).join('') + '</ul>';
 }
 
+function chatLanguageControl() {
+  return '<button type="button" data-action="chat-language" aria-expanded="false">Пиньинь и перевод</button>' +
+    '<div class="chat-language" hidden role="status"></div>';
+}
+
 function roomChatList() {
   if (!roomState?.messages.length) return '<p class="quiet">Пока нет сообщений.</p>';
   return roomState.messages.map(message => {
     const mine = message.sender_id === studioOwner;
     return '<div class="room-message' + (mine ? ' room-message-own':'') + '"><small>' +
-      (mine ? 'Вы' : teacherMode() ? 'Ученик' : 'Преподаватель') + '</small><p>' + E(message.body) + '</p></div>';
+      (mine ? 'Вы' : teacherMode() ? 'Ученик' : 'Преподаватель') + '</small><p class="room-message-body">' + E(message.body) + '</p>' +
+      (/\p{Script=Han}/u.test(message.body) ? chatLanguageControl() : '') + '</div>';
   }).join('');
 }
 
@@ -76,7 +82,7 @@ function roomPanel(blocks,index) {
   if (roomTab === 'chat') return '<h2>Чат урока</h2><div id="classroom-messages" class="room-messages" role="log" aria-label="Сообщения">' +
     roomChatList() + '</div><form data-submit="room-chat" class="room-chat-form">' +
     '<label>Сообщение<textarea name="body" maxlength="1500" rows="2" required>' + draftValue('chat') + '</textarea></label>' +
-    '<button class="primary">Отправить</button></form>';
+    '<button type="submit" class="primary">Отправить</button>' + chatLanguageControl() + '</form>';
   if (roomTab === 'board') return '<h2>Общая доска</h2><div id="classroom-board-text" class="room-board-note">' +
     E(roomState?.tools.board || 'Здесь появятся примеры и объяснения.') + '</div>' + (teacherMode() ?
     '<form data-submit="room-board" class="room-stack"><label>Текст на доске<textarea name="board" maxlength="4000" rows="5">' +
@@ -145,6 +151,12 @@ function liveClassroomView(room) {
 
 function updateRoomPanel(changed) {
   if (page !== 'Виртуальный класс' || !roomState || !classroom || roomState.id !== classroom.id) return;
+  if (changed.tools && !teacherMode()) {
+    for (const button of byId('main').querySelectorAll('[data-action="chat-language"][aria-expanded="true"]')) {
+      button.setAttribute('aria-expanded','false');
+      button.nextElementSibling.hidden = true;
+    }
+  }
   if (changed.messages && byId('classroom-messages')) {
     const log = byId('classroom-messages');
     log.innerHTML = roomChatList();
