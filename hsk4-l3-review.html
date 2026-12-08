@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HanSpace · Разминка HSK 4</title>
+<style>body{margin:0;background:#eff6ff;color:#162842;font:18px system-ui}main{max-width:760px;margin:6vh auto;padding:24px}header{color:#2659ad;font-weight:800}h1{font-size:clamp(30px,6vw,54px);margin:12px 0}article{background:white;border:1px solid #dce8f7;border-radius:20px;padding:clamp(16px,4vw,36px)}h2{font-size:clamp(24px,5vw,36px)}button{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #aac2e4;border-radius:10px;background:#f3f8ff;color:#162842;font:inherit;text-align:left;cursor:pointer}button.good{background:#dff4e8;border-color:#39835d}button.bad{background:#fae3e3;border-color:#a25151}#next,#restart{background:#2659ad;color:white;text-align:center}button[hidden]{display:none}progress{width:100%;accent-color:#2659ad}summary{cursor:pointer;padding:12px 0}#feedback{min-height:1.6em}</style>
+<main><header>HanSpace · HSK 4</header><h1 lang="zh">手机扫一下</h1><article><p id="step"></p><progress id="progress" max="8" value="0" aria-label="Прогресс"></progress><h2 id="question" lang="zh" tabindex="-1"></h2><div id="options"></div><p id="feedback" aria-live="polite"></p><button id="next" hidden>Дальше →</button><button id="restart" hidden>Начать заново</button></article></main>
+<script>
+const questions=[
+ ['把房子租给别人的人。',['房东','快递员','房租'],0,'房东 — арендодатель.'],
+ ['每个月租房子要付的钱。',['建议','房租','法律'],1,'房租 — арендная плата.'],
+ ['把乱的地方弄干净、弄整齐。',['入住','出租','收拾'],2,'收拾 — убирать, приводить в порядок.'],
+ ['把你在网上买的东西送到你家的人。',['快递员','房东','同事'],0,'快递员 — курьер.'],
+ ['用手机扫二维码来付钱。',['收拾房间','扫码支付','保护信息'],1,'扫码支付 — платить по QR-коду.'],
+ ['这套房子的＿＿每个月两千块。',['房东','入住','房租'],2,'每个月两千块 — сумма аренды.'],
+ ['我在网上买了一件衣服，＿＿明天送来。',['快递员','房租','厨房'],0,'Товар доставляет 快递员.'],
+ ['不要把密码告诉别人，这样可以＿＿自己的个人信息。',['出租','保护','收拾'],1,'保护个人信息 — защищать личные данные.']
+];
+const get=id=>document.getElementById(id);
+let index=0,score=0;
+function show(focus=false){
+ const step=get('step'), q=get('question'), options=get('options');
+ get('feedback').textContent='';get('next').hidden=true;
+ get('progress').value=index;options.replaceChildren();
+ if(index===questions.length){
+  step.textContent='Результат: '+score+' из '+questions.length;
+  q.textContent='快递员到了，你还在上课。你怎么跟他说？';
+  options.innerHTML='<p>Сыграйте диалог. Попроси оставить стол у двери и спроси про оплату по QR-коду. Опора: 恐怕、建议、扫码支付。</p><details><summary>Показать пример ответа</summary><p lang="zh">不好意思，我还在上课，恐怕现在不能下去。可以把桌子放在门口吗？我能扫码支付吗？</p></details>';
+  get('restart').hidden=false;
+ }else{
+  const [prompt,choices,correct,explain]=questions[index];
+  step.textContent=(index+1)+' / '+questions.length+' · '+(index<5?'Угадай слово':'Заполни пропуск');
+  q.textContent=prompt;
+  choices.forEach((choice,n)=>{
+   const button=document.createElement('button');button.lang='zh';button.textContent=choice;
+   button.onclick=()=>{
+    if(n===correct)score++;
+    for(const entry of options.children)entry.disabled=true;
+    options.children[correct].classList.add('good');
+    if(n!==correct)button.classList.add('bad');
+    get('feedback').textContent=(n===correct?'Верно! ':'Правильный ответ выделен. ')+explain;
+    get('next').hidden=false;get('next').focus();
+   };options.append(button);
+  });
+ }
+ if(focus)q.focus();
+}
+get('next').onclick=()=>{index++;show(true)};
+get('restart').onclick=()=>{index=0;score=0;get('restart').hidden=true;show(true)};
+show();
+</script></html>
