@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HanSpace · HSK 4 · Мы приехали учиться в Китай</title>
+<style>
+:root{color:#341a19;background:#f7eeee;font:17px system-ui,sans-serif;--accent:#5d231f;--outline:#e8c7bc}*{box-sizing:border-box}main{max-width:760px;margin:5vh auto;padding:20px}header{color:#6b3830;font-weight:700}h1{font-size:clamp(30px,6vw,52px);margin:8px 0 20px}article{background:#fffaf8;border:1px solid var(--outline);border-radius:24px;padding:clamp(16px,5vw,36px)}h2{font-size:clamp(24px,4vw,36px);line-height:1.55;margin:12px 0}.options{display:grid;gap:8px}button{padding:12px 15px;min-height:44px;background:white;color:#341a19;border:1px solid var(--outline);border-radius:12px;font:inherit;cursor:pointer;text-align:left}button:focus-visible,summary:focus-visible{outline:3px solid #91453d;outline-offset:3px}button:disabled{opacity:1;cursor:default}.primary{background:var(--accent);color:white;margin-top:12px}.good{background:#dff3e8;border-color:#488867}.bad{background:#fae3e3;border-color:#a34e52}.tokens{display:flex;flex-wrap:wrap;gap:8px}.tokens button:disabled{opacity:.45}.sentence{min-height:52px;padding:12px;border:1px dashed #956a63;border-radius:10px;margin-bottom:12px}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}progress{width:100%;accent-color:var(--accent)}summary{cursor:pointer;padding:10px 0}[hidden]{display:none!important}#feedback{min-height:1.5em;margin-bottom:0}
+</style></head>
+<body><main><header>HanSpace · New HSK 4 · Урок 1</header><h1 lang="zh">我们来中国学习了</h1>
+<article><p id="status"></p><progress id="progress" value="0" aria-label="Прогресс"></progress><h2 id="prompt" tabindex="-1"></h2><div id="task"></div><p id="feedback" aria-live="polite"></p><button id="next" class="primary" hidden>Дальше →</button><button id="restart" class="primary" hidden>Пройти ещё раз</button></article></main>
+<script>
+'use strict';
+const questions = [
+  {q:'去学校办入学手续时，请带上护照等＿＿。',choices:['食堂','证件','教师'],answer:1,note:'证件 zhèngjiàn — удостоверяющие документы.'},
+  {q:'学校里可以吃午饭的地方叫什么？',choices:['食堂','体育馆','办公室'],answer:0,note:'食堂 shítáng — столовая.'},
+  {q:'申请奖学金前，要先准备好相关＿＿。',choices:['压力','博士','材料'],answer:2,note:'材料 cáiliào — материалы, в этом контексте — комплект документов.'},
+  {q:'老师发给新同学什么？',choices:['学生证','护照','签证'],answer:0,note:'Текст 1 · преподаватель оформил и выдал студенческие билеты.'},
+  {q:'你们以后有＿＿问题，都可以来找我。',choices:['任何','刚才','然后'],answer:0,note:'任何问题 — любые вопросы.'},
+  {q:'成绩好、＿＿好的学生有机会获得奖学金。',choices:['经济','表现','座'],answer:1,note:'表现 biǎoxiàn — то, как человек себя проявляет.'},
+  {q:'获得奖学金可以＿＿经济压力。',choices:['申请','获得','减轻'],answer:2,note:'减轻 jiǎnqīng — уменьшать, облегчать.'},
+  {q:'Что делают сначала, а что потом?',parts:['然后','先','在网上选课。','试听两周，'],order:[1,3,0,2],note:'先试听两周，然后在网上选课。'},
+  {q:'Собери условное предложение',parts:['就能','要是','减轻经济压力。','申请到奖学金，'],order:[1,3,0,2],note:'要是申请到奖学金，就能减轻经济压力。'}
+];
+const key='hanspace-hsk4-china-part1-v1';
+const el=id=>document.getElementById(id);
+let state={index:0,answers:[]}, selected=[];
+try {
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved && Number.isInteger(saved.index) && saved.index>=0 && saved.index<=questions.length &&
+    Array.isArray(saved.answers) && saved.answers.every(value=>typeof value==='boolean') &&
+    saved.answers.length>=saved.index && saved.answers.length<=Math.min(saved.index+1,questions.length)) state=saved;
+} catch {}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+function button(label,fn,style='') {
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=fn;
+  if(/\p{Script=Han}/u.test(label))b.lang='zh';
+  return b;
+}
+function finish(correct){
+  if(state.answers.length!==state.index)return;
+  state.answers.push(correct);save();render();
+  el('next').focus();
+}
+function render(){
+  const q=questions[state.index],task=el('task'),before=state.index;
+  const answered=state.answers.length>before;
+  el('progress').max=questions.length;el('progress').value=state.answers.length;
+  el('next').hidden=!q||!answered;el('restart').hidden=Boolean(q);
+  el('feedback').textContent='';
+  task.replaceChildren();
+  if(!q){
+    el('status').textContent='Результат · '+state.answers.filter(Boolean).length+' из '+questions.length;
+    el('prompt').textContent='Ролевая сценка';
+    task.innerHTML='<p>Ты только приехал(а) в Китай на учёбу. Спроси в учебном офисе, какие документы нужны, когда можно выбрать предметы и кто может получить стипендию.</p><p lang="zh">证件 · 学生证 · 先……然后…… · 申请奖学金</p><details><summary>Показать пример реплик</summary><p lang="zh">老师您好！办入学手续需要带哪些证件？我可以先试听，再在网上选课吗？什么样的学生可以申请奖学金？</p></details>';
+    return;
+  }
+  el('status').textContent=(before+1)+' / '+questions.length+' · '+(q.parts?'Собери фразу':'Выбери ответ');
+  el('prompt').textContent=q.q;el('prompt').lang=q.parts?'ru':'zh';
+  if(answered){
+    el('feedback').textContent=(state.answers[before]?'Верно! ':'Проверь ответ. ')+q.note;
+  }
+  if(q.choices){
+    task.className='options';
+    q.choices.forEach((v,i)=>{
+      const b=button(v,()=>finish(i===q.answer),answered&&i===q.answer?'good':'');
+      b.disabled=answered;task.append(b);
+    });
+  }else if(!answered){
+    task.className='';
+    const sentence=document.createElement('div');sentence.className='sentence';sentence.lang='zh';
+    sentence.textContent=selected.map(i=>q.parts[i]).join(' ')||'Нажимай на части по порядку';
+    const tokens=document.createElement('div');tokens.className='tokens';
+    q.parts.forEach((part,i)=>{
+      const b=button(part,()=>{selected.push(i);render();});
+      b.disabled=selected.includes(i);tokens.append(b);
+    });
+    const actions=document.createElement('div');actions.className='actions';
+    const check=button('Проверить',()=>finish(q.order.every((v,i)=>selected[i]===v)),'primary');
+    check.disabled=selected.length!==q.parts.length;
+    actions.append(button('Убрать последнюю',()=>{selected.pop();render();}),check);
+    task.append(sentence,tokens,actions);
+  }
+}
+el('next').onclick=()=>{state.index++;selected=[];save();render();el('prompt').focus();};
+el('restart').onclick=()=>{state={index:0,answers:[]};selected=[];save();render();el('prompt').focus();};
+render();
+</script></body></html>
