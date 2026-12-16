@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><title>HanSpace · Словарь урока 4</title><style>*{box-sizing:border-box}body{max-width:850px;margin:auto;padding:18px;background:#faf3eb;color:#401f24;font:17px/1.5 system-ui}h1{font-size:30px;margin:6px 0}nav{position:sticky;top:0;background:#faf3eb;padding:10px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}select,button{font:inherit;border:1px solid #dcc7bf;border-radius:12px;padding:10px;background:white;color:#67212b}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}button{text-align:left;padding:16px;background:#fffdfa}b{font-size:32px;margin-right:15px}small{float:right}div{font-size:21px;border-top:1px solid #eeddd1;margin-top:12px;padding-top:9px}span{color:#684f49;display:block}em{font-style:normal;color:#957369}</style>HANSPACE　/　NEW HSK 4<h1>很高兴能帮到你</h1>Выучи 9 слов и повтори 16 глаголов. Нажми на карточку, чтобы открыть или скрыть перевод.<nav><select aria-label="Раздел"><option>Все 25 слов</option><option>9 новых слов</option><option>16 глаголов</option></select><label><input type=checkbox checked id=py>Пиньинь</label><label><input type=checkbox checked id=ru>Перевод</label></nav><main></main><script>
+const data=`剩|shèng|оставаться|只剩五分钟了。|Осталось всего пять минут.
+提|tí|нести в руке, поднимать|我帮你提袋子吧。|Давай я помогу тебе нести пакеты.
+袋子|dàizi|пакет, мешок|袋子里有水果。|В пакете фрукты.
+重|zhòng|тяжёлый|这个袋子有多重？|Сколько весит этот пакет?
+算|suàn|считать, засчитывать|走路也算运动。|Ходьба тоже считается физической нагрузкой.
+再说|zàishuō|к тому же, кроме того|太晚了，再说，我也累了。|Уже поздно, к тому же я устал.
+之间|zhījiān|между, среди|这是我们之间的秘密。|Это секрет между нами.
+互相|hùxiāng|друг друга, друг другу|朋友要互相帮助。|Друзьям нужно помогать друг другу.
+辛苦|xīnkǔ|трудиться, утомительный|今天辛苦你了！|Спасибо тебе за сегодняшний труд!
+搬|bān|переносить, передвигать|这张桌子我一个人搬不了。|Один я этот стол не перенесу.
+记|jì|запоминать|一次记不了这么多词。|За раз столько слов не запомнить.
+装|zhuāng|вмещать, класть внутрь|这个袋子装得了十本书吗？|В этот пакет поместятся десять книг?
+解决|jiějué|решать проблему|这个问题我解决得了。|С этой проблемой я справлюсь.
+忘|wàng|забывать|我忘不了那一天。|Я не могу забыть тот день.
+受|shòu|выдерживать, переносить|我受不了这么热的天气。|Я не переношу такую жару.
+接受|jiēshòu|принимать, соглашаться на|这个价格我接受不了。|Такая цена для меня неприемлема.
+坚持|jiānchí|продолжать, продержаться|你坚持得了一个月吗？|Ты сможешь продержаться месяц?
+翻译|fānyì|переводить|这篇文章我翻译不了。|Я не смогу перевести эту статью.
+背|bèi|учить или рассказывать наизусть|这么长的课文我一天背不了。|Такой длинный текст я за день не выучу наизусть.
+修|xiū|чинить|这部手机还修得了吗？|Этот телефон ещё можно починить?
+拍|pāi|фотографировать, снимать|相机坏了，拍不了照片。|Фотоаппарат сломан, фотографировать не получится.
+教|jiāo|учить кого-либо, преподавать|我教不了这么多学生。|Я не смогу обучать столько учеников.
+画|huà|рисовать|这么复杂的画我画不了。|Такую сложную картину я не смогу нарисовать.
+唱|chàng|петь|这首歌太高了，我唱不了。|Эта песня для меня слишком высокая, я её не спою.
+参加|cānjiā|участвовать|我明天有事，参加不了比赛。|Завтра у меня дела, я не смогу участвовать в соревновании.`.split('\n').map(x=>x.split('|'))
+const m=document.querySelector('main'),sel=document.querySelector('select'),p=document.querySelector('#py'),r=document.querySelector('#ru')
+function draw(){m.replaceChildren();data.forEach(([w,y,t,c,z],i)=>{if(sel.selectedIndex&&sel.selectedIndex!==(i<9?1:2))return;let b=document.createElement('button'),v=r.checked;function show(){b.innerHTML='<small>'+(i<9?'Новое '+(i+1):'Повторение '+(i-8))+'</small><b lang=zh>'+w+'</b>'+(p.checked?y:'')+(v?'<span>'+t+'</span>':'')+'<div lang=zh>'+c+'</div>'+(v?'<span>'+z+'</span>':'<em>Показать перевод</em>')}b.onclick=()=>{v=!v;show()};show();m.append(b)})}
+document.onchange=draw;draw()</script></html>
