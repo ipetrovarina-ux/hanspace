@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Библиотека интерактивов · HanSpace</title>
+<style>
+[hidden]{display:none!important}:root{color-scheme:light;--text:#202c49;--muted:#536581;--accent:#3f54a7;--border:#dce4f2;--bg:#f4f6fd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Manrope,system-ui,"Noto Sans SC",sans-serif}main{max-width:1120px;padding:24px clamp(16px,4vw,36px) 48px;margin:auto}a{color:var(--accent)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}header strong{font-size:20px}.hero{background:#e8edff;border:1px solid #dfe5fb;border-radius:22px;padding:clamp(20px,4vw,34px);margin-bottom:20px}h1{margin:0 0 6px;font-size:clamp(30px,5vw,47px);line-height:1.15;letter-spacing:-.03em}.hero p{margin:0;color:var(--muted)}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}label{display:grid;gap:5px;font-weight:650}input,select,button,.open{min-height:44px;border-radius:10px;border:1px solid var(--border);background:white;color:var(--text);font:inherit;padding:9px 11px}input,select{width:100%;min-width:0}button,.open{cursor:pointer;font-weight:650}.open{display:inline-flex;align-items:center;background:var(--accent);color:white;text-decoration:none;border-color:var(--accent)}:focus-visible{outline:3px solid #5266bc;outline-offset:3px}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr));gap:13px}.item{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:16px;padding:17px}.meta,#count,.desc,.status{color:var(--muted)}.meta{font-size:13px;font-weight:700}.item h2{font-size:20px;line-height:1.3;margin:7px 0}.desc{margin:0 0 16px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.status{min-height:1.5em;margin:8px 0 0}#fallback{max-width:650px;margin-bottom:12px}.toolbar{margin:13px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}#count{margin:0}@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+</style></head>
+<body><main><header><strong>HanSpace</strong><a href="./">В личный кабинет</a></header>
+<section class="hero"><h1>Библиотека интерактивов</h1><p>Открой материал для урока или скопируй ссылку для ученика. Эти материалы открываются без входа.</p></section>
+<div class="filters"><label>Поиск<input id="search" type="search" placeholder="Например, цвета или 再说"></label><label>Уровень<select id="level"><option value="">Все уровни</option></select></label><label>Тип<select id="kind"><option value="">Все типы</option></select></label></div>
+<div class="toolbar"><p id="count" aria-live="polite"></p><button id="reset" type="button" hidden>Сбросить фильтры</button></div>
+<p class="status" id="status" role="status"></p><label id="fallback" hidden>Ссылка для копирования<input id="copy-url" readonly></label>
+<section id="results" class="list" aria-label="Материалы"></section><noscript>Для поиска и копирования ссылок включи JavaScript.</noscript>
+</main><script>
+const materials = [
+  [
+    "Цвета · 颜色",
+    "Повторение",
+    "Базовый",
+    "lesson11-colors-review.html",
+    "Оттенки и счётные слова"
+  ],
+  [
+    "Что ты делаешь? · 你在干什么呢？",
+    "Разминка",
+    "Базовый",
+    "lesson8-speaking-sprint.html?v=3",
+    "Беседа, грамматика и два квеста"
+  ],
+  [
+    "很高兴能帮到你",
+    "Разминка",
+    "HSK 4",
+    "hsk4-l4-speaking-sprint.html",
+    "Семиминутная разговорная практика"
+  ],
+  [
+    "Урок 4 · Лексика",
+    "Словарь",
+    "HSK 4",
+    "hsk4-l4-words25.html",
+    "Слова четвёртого урока"
+  ],
+  [
+    "Урок 4 · Домашняя работа",
+    "Домашнее задание",
+    "HSK 4",
+    "hsk4-l4-homework.html",
+    "Самостоятельная практика"
+  ],
+  [
+    "再说 · Урок 4",
+    "Урок",
+    "HSK 4",
+    "hsk4-zaishuo-18.html",
+    "Практика конструкции 再说"
+  ],
+  [
+    "Урок 3 · Повторение",
+    "Разминка",
+    "HSK 4",
+    "hsk4-l3-review.html",
+    "Интерактивная практика"
+  ],
+  [
+    "Урок 3 · Диктант",
+    "Диктант",
+    "HSK 4",
+    "hsk4-l3-dictation.html",
+    "Проверка лексики на слух"
+  ],
+  [
+    "Мы приехали учиться в Китай",
+    "Разминка",
+    "HSK 4",
+    "hsk4-l1-first-half.html",
+    "Первая половина урока 1"
+  ],
+  [
+    "10 слов",
+    "Разминка",
+    "HSK 2",
+    "warmup-hsk2-words.html",
+    "Повторение лексики"
+  ],
+  [
+    "Интерактивная разминка",
+    "Разминка",
+    "HSK 2",
+    "warmup-hsk2.html",
+    "Короткие задания по китайскому"
+  ],
+  [
+    "Прописи и перевод",
+    "Повторение",
+    "Базовый",
+    "warmup-propisi.html",
+    "Практика иероглифов"
+  ]
+];
+const get = id => document.getElementById(id);
+const search = get('search');
+const level = get('level');
+const kind = get('kind');
+const results = get('results');
+const reset = get('reset');
+
+for (const value of [...new Set(materials.map(item => item[2]))].sort()) level.add(new Option(value,value));
+for (const value of [...new Set(materials.map(item => item[1]))].sort()) kind.add(new Option(value,value));
+
+async function copyLink(url) {
+  get('fallback').hidden = true;
+  try {
+    await navigator.clipboard.writeText(url);
+    get('status').textContent = 'Ссылка скопирована.';
+  } catch {
+    const field = get('copy-url');
+    get('fallback').hidden = false;
+    field.value = url;
+    field.focus();
+    field.select();
+    get('status').textContent = 'Скопируй выделенную ссылку.';
+  }
+}
+
+function render() {
+  const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const items = materials.filter(([title,type,grade,path,description]) => {
+    const haystack = [title,type,grade,description].join(' ').toLowerCase();
+    return (!level.value || grade === level.value) && (!kind.value || type === kind.value) &&
+      words.every(word => haystack.includes(word));
+  });
+  reset.hidden = !search.value && !kind.value && !level.value;
+  get('count').textContent = items.length ? 'Найдено: ' + items.length : 'Ничего не найдено.';
+  results.replaceChildren();
+  for (const [title,type,grade,path,description] of items) {
+    const card = document.createElement('article');
+    card.className = 'item';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = grade + ' · ' + type;
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    const summary = document.createElement('p');
+    summary.className = 'desc';
+    summary.textContent = description;
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const open = document.createElement('a');
+    open.className = 'open';
+    open.href = new URL(path,location.href);
+    open.target = '_blank';
+    open.rel = 'noopener';
+    open.textContent = 'Открыть';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Копировать ссылку';
+    copy.onclick = () => copyLink(open.href);
+    actions.append(open,copy);
+    card.append(meta,heading,summary,actions);
+    results.append(card);
+  }
+}
+search.addEventListener('input',render);
+level.addEventListener('change',render);
+kind.addEventListener('change',render);
+reset.onclick = () => {
+  search.value = level.value = kind.value = '';
+  render();
+  search.focus();
+};
+render();
+</script></body></html>

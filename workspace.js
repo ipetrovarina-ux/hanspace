@@ -293,6 +293,9 @@ async function workspacePage(current) {
     workspaceData.materials = materials;
     return (homework ? panel(current,'Назначенные материалы для самостоятельной работы.','') :
       teacher ? libraryView(true) : panel(current,'Твои учебные материалы.','')) +
+      (!homework && teacher ? card('Интерактивы по ссылке',
+        '<p>Разминки, уроки и домашние задания, которые можно открыть и отправить ученику.</p>' +
+        '<p><a href="./materials.html" target="_blank" rel="noopener">Открыть каталог интерактивов</a></p>') : '') +
       uploadForm(teacher,homework) + card('Файлы', materialGallery(materials,teacher,homework));
 
   }
