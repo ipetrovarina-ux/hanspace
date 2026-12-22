@@ -1,0 +1,60 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=robots content=noindex><title>HanSpace · 深圳 · AI 黑客松</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1000px;background:#f8f2ea;color:#362222;font:17px/1.5 system-ui;padding:16px}header{background:#681f34;color:#fff6ea;border-radius:22px;padding:24px;position:relative;overflow:hidden}header svg{position:absolute;right:0;bottom:0;width:42%;opacity:.62}header div{position:relative}h1{margin:8px 0;font-size:clamp(26px,5vw,44px)}small{letter-spacing:1px}button,article,details{font:inherit;border:1px solid #e1cfc1;background:#fffdf9;color:inherit;padding:13px;border-radius:14px}button,summary{cursor:pointer;touch-action:manipulation}nav,.row{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}nav button{flex:auto}button.on,button:hover{background:#70243a;color:white}article,details{margin:12px 0;padding:18px}summary,b,h2{color:#76283c}h2,p{margin:8px 0}.cn{font:clamp(23px,3.1vw,32px)/1.55 "PingFang SC","Microsoft YaHei",sans-serif}.py{color:#926141;font-size:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{font-size:21px}button.ok{background:#d6efde;color:#164e34}button.bad{background:#f7d9d6;color:#792622}.hint{background:#f3e4d9;padding:12px;border-radius:12px}.play{float:right;margin-left:7px}#status{color:#842440}button:disabled{opacity:.55} @media(max-width:620px){.grid{grid-template-columns:1fr}header svg{opacity:.22}body{padding:9px}article{padding:13px}}@media print{button,nav,header svg{display:none}article{break-inside:avoid}}</style>
+<header><svg viewBox="0 0 330 150" fill="none" stroke="#f3c795" stroke-width="1.6"><circle cx="237" cy="66" r="45" fill="#a14a46"/><path d="M0 145H330M0 140V100H42V140H48V68L62 55L82 68V140H94L105 35L120 4L135 35L146 140H162V86H190V140H199Q205 61 237 40Q261 81 254 140H264V72H289V140H299V112H330M105 35L120 140L135 35M207 139L237 40L246 140"/></svg><div><small>HANSPACE　 /　 中文口语　 /　 60 МИН</small><h1>深圳 · AI 黑客松</h1>Шэньчжэнь　/　От стойки отеля до демо</div></header>
+<nav></nav><div id=status role=status></div><main></main>
+<script>
+const phrases=`你好，我订了房间。|Nǐ hǎo, wǒ dìng le fángjiān.|Здравствуйте, я забронировал номер.
+现在可以办理入住吗？|Xiànzài kěyǐ bànlǐ rùzhù ma?|Можно сейчас заселиться?
+这是我的护照。|Zhè shì wǒ de hùzhào.|Вот мой паспорт.
+可以先把行李放在这儿吗？|Kěyǐ xiān bǎ xíngli fàng zài zhèr ma?|Можно пока оставить здесь багаж?
+最晚几点退房？|Zuì wǎn jǐ diǎn tuìfáng?|До скольких нужно выехать?
+你好，一位。|Nǐ hǎo, yí wèi.|Здравствуйте, столик на одного.
+请给我一份牛肉饭。|Qǐng gěi wǒ yí fèn niúròufàn.|Мне, пожалуйста, одну порцию риса с говядиной.
+这道菜能做成不辣的吗？|Zhè dào cài néng zuò chéng bú là de ma?|Можно приготовить это блюдо совсем не острым?
+大概要等多久？|Dàgài yào děng duō jiǔ?|Примерно сколько ждать?
+麻烦帮我打包。|Máfan bāng wǒ dǎbāo.|Упакуйте, пожалуйста, с собой.
+买单，可以用微信支付吗？|Mǎidān, kěyǐ yòng Wēixìn zhīfù ma?|Счёт, пожалуйста. Можно оплатить через WeChat?
+我是来参加 AI 黑客松的。请问在哪儿签到？|Wǒ shì lái cānjiā AI hēikèsōng de. Qǐngwèn zài nǎr qiāndào?|Я на AI-хакатон. Где регистрация участников?
+你们队还缺人吗？|Nǐmen duì hái quē rén ma?|Вам ещё нужны люди в команду?
+我可以负责写代码。你呢？|Wǒ kěyǐ fùzé xiě dàimǎ. Nǐ ne?|Я могу взять на себя код. А ты?
+咱们加个微信吧。|Zánmen jiā ge Wēixìn ba.|Давай добавимся в WeChat.
+请问无线网密码是多少？|Qǐngwèn wúxiànwǎng mìmǎ shì duōshao?|Подскажите пароль от Wi-Fi.
+这附近有插座吗？我的电脑快没电了。|Zhè fùjìn yǒ chāzuò ma? Wǒ de diànnǎo kuài méi diàn le.|Рядом есть розетка? Ноутбук почти разрядился.
+网络不太稳定，能帮我看一下吗？|Wǎngluò bú tài wěndìng, néng bāng wǒ kàn yíxià ma?|Сеть нестабильна. Можете помочь разобраться?
+最晚几点提交项目？在哪儿提交？|Zuì wǎn jǐ diǎn tíjiāo xiàngmù? Zài nǎr tíjiāo?|До скольких и куда сдавать проект?
+演示有几分钟？|Yǎnshì yǒu jǐ fēnzhōng?|Сколько минут дают на демо?
+我们做了一个 AI 工具。|Wǒmen zuò le yí ge AI gōngjù.|Мы сделали ИИ-инструмент.
+它能帮外国人看懂中文菜单。|Tā néng bāng wàiguórén kàndǒng Zhōngwén càidān.|Он помогает иностранцам понять китайское меню.
+我给大家演示一下。|Wǒ gěi dàjiā yǎnshì yíxià.|Сейчас покажу, как это работает.
+不好意思，您能说慢一点吗？|Bù hǎoyìsi, nín néng shuō màn yìdiǎn ma?|Извините, можно чуть медленнее?
+麻烦您再说一遍。|Máfan nín zài shuō yí biàn.|Повторите, пожалуйста.
+能打字发给我吗？|Néng dǎzì fā gěi wǒ ma?|Можете отправить мне это текстом？`.split('\n').map(x=>x.split('|'))
+const scenes=[
+['酒店 · Отель','05–17',[0,1,2,3,4],['上午十点到酒店。先说你订了房间，再问现在能不能入住。','您好，请出示一下护照。','不好意思，房间还没准备好，下午两点才能入住。','可以寄存行李。明天中午十二点前退房。'],['我订了房间。现在可以办理入住吗？','好的，这是我的护照。','那我可以先把行李放在这儿吗？最晚几点退房？','好，下午两点入住，明天中午十二点前退房。谢谢！'],['下午两点才能入住。现在要去比赛，想留下箱子。怎么说？',[4,3,2,1],3]],
+['餐厅 · Ресторан','17–29',[5,6,7,8,9,10],['服务员：您好，几位？','今天有牛肉饭和鸡蛋面。您想吃什么？','牛肉饭可以不放辣椒，不过要等二十分钟。鸡蛋面只要五分钟，也不辣。','好的。您在这儿吃还是带走？'],['一位，谢谢。','请给我一份牛肉饭。能做成不辣的吗？大概要等多久？','我只剩十分钟了。那我要一份鸡蛋面吧。','带走，麻烦帮我打包。可以用微信支付吗？'],['想知道上菜需要几分钟，怎么问？',[7,10,6,8],8]],
+['黑客松 · Хакатон','29–49',[11,12,13,14,15,16,17,18,19],['你第一次来。先告诉工作人员你来做什么，再问去哪儿。','在二楼签到。那边有个队还缺一个人。去认识一下吧！','队友：你想负责哪一部分？我们怎么联系？','你坐下后发现电脑只剩百分之五的电，网络也不稳定。请人帮忙。','工作人员：插座在桌子下面。还有什么问题？','下午四点前在活动网站提交。每队有三分钟演示。请告诉队友。'],['我是来参加 AI 黑客松的。请问在哪儿签到？','你好！你们队还缺人吗？','我可以负责写代码。咱们加个微信吧。','这附近有插座吗？网络不太稳定，能帮我看一下吗？','最晚几点提交项目？在哪儿提交？演示有几分钟？','我们要在下午四点前在活动网站上提交项目。演示只有三分钟。'],['项目做好了，可是你不知道截止时间和提交方式。问哪一句？',[18,19,11,15],18]]]
+const names=['Старт','Отель','Ресторан','Хакатон','Демо','В дорогу'], $=s=>document.querySelector(s)
+let page=0,show=false,step=0,score={},learned={}
+try{learned=JSON.parse(localStorage.szphrases||'{}')}catch{}
+function speak(i){let msg=$('#status');msg.textContent='';if(!window.speechSynthesis){msg.textContent='На устройстве нет озвучки.';return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(phrases[i][0].replace('AI','A I'));u.lang='zh-CN';u.rate=.78;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))msg.textContent='Проверьте, установлен ли китайский голос на устройстве.'};speechSynthesis.speak(u)}
+function mark(i,b){learned[i]=!learned[i];b.textContent=learned[i]?'✓ Знаю':'Отметить как знакомое';try{localStorage.szphrases=JSON.stringify(learned)}catch{}}
+function card(i){let [z,p,r]=phrases[i];return '<article><button class=play aria-label="Слушать фразу" onclick="speak('+i+')">▶</button><div class=cn>'+z+'</div><div '+(show?'':'hidden')+'><div class=py>'+p+'</div>'+r+'</div><div class=row><button onclick="mark('+i+',this)">'+(learned[i]?'✓ Знаю':'Отметить как знакомое')+'</button></div></article>'}
+function deck(ids){return '<button onclick="show=!show;render()">'+(show?'Скрыть подсказки':'Показать пиньинь и перевод')+'</button>'+ids.map(card).join('')}
+function go(n){page=n;step=0;show=n===5;render();scrollTo(0,0)}
+function check(i,right,b){b.className=i===right?'ok':'bad';$('#result').textContent=i===right?'对了！再说一遍。':'再试一次。';if(i===right)score[page]=true}
+function turn(n){step=n;render();$('#role').scrollIntoView({block:'start'})}
+function render(){
+$('nav').innerHTML=names.map((n,i)=>'<button class="'+(page===i?'on':'')+'" onclick="go('+i+')">'+n+'</button>').join('')
+let h=''
+if(!page)h='<h2>00–05 · 到深圳了！</h2><article>2 мин · Ответь без подсказок<div class=cn>第一次去深圳，你最想做什么？<br>比赛时，你最怕听不懂哪句话？</div></article><p>3 мин · Учитель быстро называет время и место встречи. Попроси говорить медленнее, повторить или прислать текст.</p>'+deck([23,24,25])+'<details><summary>Преподавателю · реплика</summary><div class=cn>下午两点半在三楼的会议室见，记得带电脑。</div>Повторите медленнее, затем попросите Эрика назвать время, этаж и что взять с собой.</details>'
+if(page>=1&&page<=3){
+let [title,time,ids,q,ans,[prompt,options,right]]=scenes[page-1]
+h='<h2>'+time+' · '+title+'</h2><p>'+(page===3?'7 мин фразы · 3 мин проверка · 10 мин диалог':'4 мин фразы · 2 мин проверка · 6 мин диалог')+'</p><p>Послушай и повтори. Затем закрой подсказки и сыграй сцену дважды, во второй раз поменяй одну деталь.</p>'+deck(ids)
+if(page===3)h+='<article><b>Выбери свою роль вместо 写代码</b><p class=cn>做设计 · 测试 · 介绍项目</p><details><summary>Подсказка</summary>zuò shèjì — заниматься дизайном<br>cèshì — тестировать<br>jièshào xiàngmù — представлять проект</details></article>'
+h+='<article><h2>选一句</h2><p class=cn>'+prompt+'</p><div class=grid>'+options.map(i=>'<button onclick="check('+i+','+right+',this)">'+phrases[i][0]+'</button>').join('')+'</div><p id=result role=status>'+(score[page]?'✓ Верно':'')+'</p></article><article id=role><b>Диалог · '+(step+1)+' / '+q.length+'</b><p>Учебная ситуация. Ответь вслух.</p><div class="cn hint">'+q[step]+'</div><details><summary>Возможный ответ</summary><p class=cn>'+ans[step]+'</p></details><div class=row><button onclick="turn('+Math.max(0,step-1)+')">←</button><button class=on onclick="turn('+((step+1)%q.length)+')">'+(step===q.length-1?'Сыграть снова':'Следующая реплика →')+'</button></div></article><details><summary>Преподавателю · второй раунд</summary>'+['','Вы приехали вдвоём, номера готовы. Спросите время выезда и пароль Wi-Fi.','Теперь есть полчаса, и Эрик ест в зале. Спросите 要不要辣？ Как изменится заказ?','Измените условие на 三点半前提交，演示只有两分钟。 Попросите Эрика пересказать условия и предложить план с 再说.'][page]+'</details>'
+}
+if(page===4)h='<h2>49–60 · Демо за 30 секунд</h2><p>4 мин · Прочитай пример. Замени меню на задачу своего проекта.</p>'+deck([20,21,22])+'<article><b>4 мин · Два выступления по 30 секунд и вопросы</b><p class=cn>大家好！我们做了……<br>它能帮……<br>我给大家演示一下。</p><button onclick="pitch(this)">Начать 30 секунд</button><details><summary>评委 · Вопросы жюри</summary><p class=cn>谁会用这个工具？<br>它能解决什么问题？<br>为什么不用别的软件？</p></details></article><article><b>3 мин · План Б</b><p class=cn>网络突然不稳定了。你有一段视频。怎么跟大家解释？</p><details><summary>Пример ответа</summary><p class=cn>不好意思，网络不太稳定，现在演示不了。我先给大家看一段视频吧。这样更快，再说，我们只剩一分钟了。</p></details></article>'
+if(page===5)h='<h2>В дорогу · 12 фраз</h2><p>Покажи нужную фразу собеседнику. Сохрани скриншоты перед поездкой.</p>'+deck([23,25,0,1,3,7,10,11,12,16,18,19])
+$('main').innerHTML=h+(page<5?'<button class=on onclick="go('+(page+1)+')">Дальше · '+names[page+1]+' →</button>':'')}
+function pitch(b){b.disabled=true;let end=Date.now()+30000;b.textContent='30';let timer=setInterval(()=>{let n=Math.ceil((end-Date.now())/1000);b.textContent=n>0?n:'Ещё раз';if(n<=0||!b.isConnected){clearInterval(timer);b.disabled=false}},150)}
+render()</script></html>
