@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>2027跨年大挑战 · 从夯到拉</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;padding:12px 2%;background:#fbf6eb radial-gradient(#ab824419 .8px,transparent 1px) 0 0/7px 7px;color:#29231f;font:17px/1.45 system-ui,"PingFang SC",sans-serif}header,nav,.line,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #392821;padding-bottom:9px}b,h1,h2{color:#771d36;margin:0}b,small{font:bold 14px monospace;letter-spacing:1px}time{font:bold 23px monospace}button,summary{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}button{border:1px solid #dbcebd;background:#fffdf6;padding:8px 13px;border-radius:12px;min-height:42px}button:hover{border-color:#882943}button:active{transform:scale(.97)}.hot,.active{color:white;background:#7b1935}nav{margin:12px 0}nav button{flex:auto}h1{font-size:clamp(25px,3vw,42px);letter-spacing:-1px}main{display:grid;grid-template-columns:55fr 45fr;gap:16px}section{min-width:0}#board{border:2px solid #30251f;border-radius:19px;overflow:hidden;background:#fffefa}.tier{display:flex;align-items:stretch;min-height:86px;border-bottom:1px solid #473733}.tier:last-child{border:0}.label{font-weight:850;font-size:clamp(20px,2.1vw,30px);display:grid;place-items:center;width:22%;flex-shrink:0;cursor:pointer}.tier:first-child .label{font-size:40px}.lane{flex:1;min-width:0;display:flex;gap:5px;align-items:center;overflow:auto;padding:6px;cursor:pointer}.lane:empty:after{content:'＋';color:#bba998;margin:auto;font-size:25px}.target{box-shadow:inset 0 0 0 4px #107557;background:#ddf0de}.card{position:relative;font-size:clamp(19px,1.8vw,25px);line-height:1.25;font-weight:650;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;padding:8px 4px;background:#fffefa;border:1px solid #d5c9b9;box-shadow:0 3px #dfd4c2;overflow-wrap:anywhere}.card.chosen{outline:3px solid #822238;outline-offset:-3px;background:#fff1cf}.lane .card{min-width:99px;width:112px;flex:none;font-size:18px;box-shadow:none;padding:5px;min-height:65px}.ghost{position:fixed;pointer-events:none;z-index:10;width:130px;transform:translate(-50%,-55%) rotate(-5deg);box-shadow:0 10px 24px #4112}#bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:4px 3px;max-height:430px;overflow:auto;align-content:start}#bank .card{min-height:111px}#bank .card:before{content:'⠿';position:absolute;top:6px;right:6px;font-size:15px;color:#b29c88}.art{display:block;width:76px;height:53px;margin:auto}.lane .art{height:30px;width:50px}.line{justify-content:space-between;margin:9px 0}.note{font-size:15px;color:#77645c}#pick{padding:10px 12px;border-radius:12px;background:#f2e5d1;min-height:52px;font-size:19px}#pick button{font-size:15px;min-height:32px;padding:4px 8px}#pick strong{cursor:pointer}.intro{background:#fffcf4;border-radius:24px;padding:3%;margin:16px 0;box-shadow:0 5px 25px #6035140d}.intro p{font-size:21px}.hero{display:flex;align-items:center;justify-content:space-between}.hero svg{width:26%;max-height:155px}.sample{display:grid;grid-template-columns:20% 27% 1fr;align-items:center;border-top:1px dashed #cdbfa9;gap:5px;padding:6px;font-size:clamp(16px,2vw,24px)}.sample span{padding:6px;border-radius:12px;text-align:center;font-weight:750}.sample em{font-size:16px;font-style:normal}dialog{border:2px solid #522436;border-radius:22px;background:#fffaf0;width:min(92vw,580px);padding:24px;color:#30241d;font-size:24px}dialog::backdrop{background:#22121c73}dialog p{margin:15px 0}rt{font-size:16px;color:#88203b}footer{margin:14px 0;justify-content:space-between}#final{font-size:22px}#final .card{margin:6px}#final p{line-height:1.9}#final h2{margin-top:20px;font-size:26px}#final .card{cursor:pointer;touch-action:manipulation}details{margin-top:16px}#help{color:#176752}progress{width:100%;height:7px;accent-color:#84273e}[hidden]{display:none!important}
+@media(max-width:950px){main{gap:9px;grid-template-columns:52fr 48fr}nav{gap:4px}button{padding:6px 9px}#bank{gap:6px}.label{width:24%}.lane .card{width:95px;min-width:95px;font-size:17px}.art{width:60px}.card{font-size:18px}#bank .card{min-height:103px}body{padding:9px}}
+@media(max-width:670px){main{grid-template-columns:56fr 44fr}.tier{min-height:75px}.label{width:45%;font-size:17px}.lane .card{width:100%;min-width:100%;font-size:15px}#bank{grid-template-columns:1fr;padding-right:13px;max-height:375px}.sample{grid-template-columns:34% 62%}.sample div{grid-column:1/3}.hero svg{display:none}header b{font-size:12px}body{font-size:15px}nav{flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}#bank .card{min-height:76px}.art{height:36px}.lane{padding:3px}.line{gap:4px}.lane .art{height:20px}}
+</style>
+<header><b>HANSPACE ✳ 2027</b><div class=line><time>60:00</time><button id=start>开始</button><button onclick="resetTime()">↺</button></div><div><button onclick="view(0)">规则</button> <button onclick="view(1)">排名</button> <button class=hot onclick="view(2)">我的 TOP 5</button></div></header>
+<div id=intro class=intro><div class=hero><div><small>12.31 → 01.01　 /　 NEW YEAR</small><h1>2027跨年大挑战 · 从夯到拉</h1><p>12月31日晚上，一起<ruby>跨年<rt>kuànián</rt></ruby>。<br>1月1日是<ruby>元旦<rt>Yuándàn</rt></ruby>，不是春节。</p></div>
+<svg viewBox="0 0 220 160" fill="none" stroke="#291f1d" stroke-width="3.5" stroke-linecap="round"><circle cx="112" cy="85" r="68" fill="#ffdb7b" stroke="none"/><path d="M37 145Q42 105 85 105L131 109Q177 112 182 145Z" fill="#85233a"/><path d="M79 60Q40 108 108 115Q169 107 141 55" fill="#fffbed"/><path d="M66 62L108 8L155 65Z" fill="#fff"/><path d="M85 37L126 32M76 49L139 46" stroke="#86233c" stroke-width="7"/><path d="M88 79v4m33-4v4M96 93q10 10 18-1M31 55v30M16 70h30M180 11v38m-19-19h38M14 109l12-7m155-6l19 11M62 15l-9-9"/><circle cx="109" cy="8" r="6" fill="#7b1831"/><path d="M134 143l-4-40h36l-4 40Z" fill="#fff"/><path d="M149 101l13-27"/></svg></div><div id=scale></div><div class=line><span>只评事情，不评人。没有标准答案。</span><button class=hot onclick="view(1)">我来排 →</button></div></div>
+<div id=game hidden><nav></nav><main><section><div class=line><b id=count></b><button onclick="ask()">聊一聊 ↗</button></div><div id=board></div><div class=line id=pick></div></section><section><div class=line><button onclick="page(-1)">←</button><b id=cat></b><button onclick="page(1)">→</button></div><div id=bank></div><div class=line id=paging></div><div class=line><button onclick="sheet()">查看全部</button><button onclick="undo()">撤销</button><button onclick="clearAll()">清空</button></div></section></main><progress max=70></progress><div id=help></div></div>
+<div id=final class=intro hidden></div>
+<details><summary>Ирина · план на 60 минут</summary><p>00–05 · Разберите шкалу. 夯 hāng — высшая оценка. 人上人 здесь игровая отметка для вещей. Сравните 跨年 и 元旦.</p><p>05–12 · Активности. 12–19 · Еда. 19–26 · Подарки. 26–33 · Приключения. 33–40 · Атмосфера. 40–47 · Неожиданности. 47–52 · Планы. Берите по 4–8 карточек из каждой темы, остальные в запасе. Нажатие на карточку, затем 词义 открывает словарь. Нажмите на шкалу или перетащите. В заполненном ряду листайте по пустому краю или откройте 查看全部.</p><p>52–56 · Проверьте пятёрку, дайте Эрику выбрать победителя при равенстве. 56–60 · Устный рассказ, план и поздравление. Примеры 我想出去玩，家里太安静了，再说，朋友们都在外面。一个人吃不了这么大的蛋糕。贵是贵，不过我真的很喜欢。</p></details>
+<dialog><div id=content></div><footer><button onclick="closeD()">关闭</button></footer></dialog>
+<script>
+const raw=`
+🎆 放烟花|fàng yānhuā|запускать фейерверки
+📺 看跨年晚会|kàn kuànián wǎnhuì|смотреть праздничное шоу
+⏱ 倒计时|dào jìshí|обратный отсчёт
+☃ 打雪仗|dǎ xuězhàng|играть в снежки
+⛸ 滑冰|huábīng|кататься на коньках
+🎤 唱卡拉OK|chàng kǎlā ōukēi|петь в караоке
+🌙 熬夜|áoyè|не спать допоздна
+🎮 打游戏|dǎ yóuxì|играть в видеоигры
+🛏 睡到中午|shuì dào zhōngwǔ|спать до обеда
+📹 拍搞笑视频|pāi gǎoxiào shìpín|снять смешной ролик
+🍲 火锅|huǒguō|хого
+🍕 披萨|pīsà|пицца
+🥟 饺子|jiǎozi|пельмени
+🍰 蛋糕|dàngāo|торт
+🍓 草莓|cǎoméi|клубника
+🧋 奶茶|nǎichá|чай с молоком
+🍖 烤肉|kǎoròu|мясо на гриле
+🍦 冰淇淋|bīngqílín|мороженое
+🍿 零食|língshí|снеки
+🌶 辣味巧克力|làwèi qiǎokèlì|острый шоколад
+📱 新手机|xīn shǒujī|новый телефон
+🕹 游戏机|yóuxìjī|игровая приставка
+🧧 红包|hóngbāo|красный конверт с деньгами
+🧱 乐高|Lègāo|Лего
+🧦 袜子|wàzi|носки
+📚 书|shū|книга
+🎧 耳机|ěrjī|наушники
+🎁 惊喜礼物|jīngxǐ lǐwù|подарок-сюрприз
+📝 一张免作业卡|yì zhāng miǎn zuòyè kǎ|купон на день без домашки
+📦 十个空盒子|shí ge kōng hézi|десять пустых коробок
+🏖 去海边|qù hǎibiān|поехать к морю
+🎿 去滑雪|qù huáxuě|поехать кататься на лыжах
+✈ 坐飞机去旅行|zuò fēijī qù lǚxíng|полететь в путешествие
+🏰 去迪士尼|qù Díshìní|поехать в Диснейленд
+🎢 坐过山车|zuò guòshānchē|кататься на американских горках
+🏨 在酒店跨年|zài jiǔdiàn kuànián|встретить Новый год в отеле
+⛺ 和朋友露营|hé péngyou lùyíng|пойти с друзьями в поход с палатками
+🚄 坐高铁跨年|zuò gāotiě kuànián|встретить Новый год в скоростном поезде
+🌅 看新年日出|kàn xīnnián rìchū|встретить первый рассвет года
+🪼 在海洋馆过夜|zài hǎiyángguǎn guòyè|переночевать в океанариуме
+👪 和家人跨年|hé jiārén kuànián|встретить Новый год с семьёй
+🥳 和朋友聚会|hé péngyou jùhuì|собраться с друзьями
+🏠 一个人跨年|yí ge rén kuànián|встретить Новый год одному
+✨ 装饰房间|zhuāngshì fángjiān|украсить комнату
+👕 穿新衣服|chuān xīn yīfu|надеть новую одежду
+📸 拍照|pāizhào|фотографировать
+🎬 看电影|kàn diànyǐng|смотреть фильм
+🎵 听音乐|tīng yīnyuè|слушать музыку
+🐈 和猫一起跨年|hé māo yìqǐ kuànián|встретить Новый год с котом
+📵 全家不用手机|quánjiā bú yòng shǒujī|вся семья без телефонов
+🪫 手机没电了|shǒujī méi diàn le|телефон разрядился
+📭 没收到礼物|méi shōudào lǐwù|не получить подарок
+🛵 外卖迟到了|wàimài chídào le|доставка еды опоздала
+☔ 下雨了|xià yǔ le|пошёл дождь
+🗓 朋友忘了约定|péngyou wàng le yuēdìng|друг забыл о договорённости
+💤 倒计时的时候睡着了|dào jìshí de shíhou shuìzháo le|уснуть во время отсчёта
+💥 烟花太吵了|yānhuā tài chǎo le|слишком шумные фейерверки
+🐕 狗吃了饺子|gǒu chī le jiǎozi|собака съела пельмени
+🕛 提前一小时跨年|tíqián yì xiǎoshí kuànián|отметить на час раньше
+🎂 蛋糕上写错了年份|dàngāo shang xiě cuò le niánfèn|на торте написали не тот год
+🍳 学会做饭|xuéhuì zuòfàn|научиться готовить
+🪄 学会新技能|xuéhuì xīn jìnéng|освоить новый навык
+🐾 养宠物|yǎng chǒngwù|завести питомца
+🏆 参加比赛|cānjiā bǐsài|участвовать в соревновании
+🌆 去一个新城市|qù yí ge xīn chéngshì|посетить новый город
+🤝 认识新朋友|rènshi xīn péngyou|найти новых друзей
+🏄 尝试新运动|chángshì xīn yùndòng|попробовать новый вид спорта
+💻 自己做个游戏|zìjǐ zuò ge yóuxì|создать свою игру
+🤖 教爸爸用AI|jiāo bàba yòng AI|научить папу пользоваться ИИ
+💌 给未来的自己写信|gěi wèilái de zìjǐ xiě xìn|написать письмо себе в будущее`
+const $=q=>document.querySelector(q),B=(w,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+w+'</button>',D=raw.trim().split('\n').map((s,id)=>{let [a,p,tr]=s.split('|'),[icon,w]=a.split(' ');return {id,icon,w,p,tr,g:Math.floor(id/10)}}),groups=['活动','美食','礼物','冒险','气氛','意外','2027'],levels=['夯','顶级','人上人','NPC','拉完了'],colors=['#fa6358','#ffa450','#ffdc62','#f7f6f1','#252322'],examples=['太棒了！我每年都想这样！','特别喜欢，就差一点。','还不错，比一般的好。','有也行，没有也行。','一次就够了，再也不要了！'],ru=['просто огонь','топ','выше среднего','ничего особенного','полный провал']
+const label=k=>'background:'+colors[k]+';color:'+(k===4?'white':'#241e1a')
+$('#scale').innerHTML=levels.map((x,k)=>'<div class=sample><span style="'+label(k)+'">'+(k===0?'<ruby>夯<rt>hāng</rt></ruby>':k===1?'<ruby>顶级<rt>dǐngjí</rt></ruby>':k===2?'<ruby>人上人<rt>rén shàng rén</rt></ruby>':k===4?'<ruby>拉完了<rt style="color:white">lā wán le</rt></ruby>':x)+'</span><em>'+ru[k]+'</em><div>'+examples[k]+'</div></div>').join('')
+let left=3600000,end=0
+function tick(){if(end){left=Math.max(0,end-Date.now());if(!left){end=0;$('#start').textContent='↺'}}let s=Math.ceil(left/1000);$('time').textContent=[Math.floor(s/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function resetTime(){left=3600000;end=0;tick();$('#start').textContent='开始'}
+$('#start').onclick=()=>{tick();if(!left)resetTime();end=end?0:Date.now()+left;$('#start').textContent=end?'暂停':'继续'};setInterval(tick,200)
+const blank=()=>({rows:[[],[],[],[],[]],seen:[],cat:0})
+let offset=0;let state=blank(),sel=null,historyList=[],screenId=0
+try{state=JSON.parse(localStorage.hanNY27)||blank()}catch{}
+function save(){try{localStorage.hanNY27=JSON.stringify(state)}catch{$('#help').textContent='无法保存，请不要刷新。'}}
+function snap(){historyList.push(JSON.stringify(state))}
+function undo(){if(historyList.length){state=JSON.parse(historyList.pop());sel=null;render()}}
+function clearAll(){popup('<h2>清空所有排名？</h2>'+B('确定清空','snap();state=blank();sel=null;closeD();render()','hot'))}
+const ink=['M7 39Q13 7 47 10T89 36Q88 62 47 60T7 39','M10 40Q8 10 50 10T89 40Q83 57 50 57T10 40','M17 17H80L78 57H18ZM47 15Q15 -4 32 5L47 15Q82 -5 62 12Z','M6 54L28 17L45 37L67 7L92 55Z','M10 29L48 5L87 29V57H10Z','M4 35L17 29L13 9L40 16L55 4L66 18L89 11L83 31L95 45L70 48L56 61L34 53L8 59Z','M48 4L61 21L87 24L75 43L77 58L48 52L22 59L21 42L7 25L33 21Z']
+function art(id){let {icon,g}=D[id];return '<svg class="art" viewBox="0 0 100 66" aria-hidden="true"><g stroke="#31251f" stroke-linecap="round" stroke-width="2.1" stroke-linejoin="round"><path fill="'+['#ffdcc9','#f9e694','#f4bdc7','#c5dbc8','#ffd6ab','#d6d5f3','#ffe492'][g]+'" d="'+ink[g]+'"/><path d="M5 8h10M10 3v10M87 58l7 4M91 52h6"/></g><text x="49" y="49" font-size="35" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">'+icon+'</text></svg>'}
+const card=id=>'<button class="card '+(sel===id?'chosen':'')+'" data-id="'+id+'">'+art(id)+D[id].w+'</button>',rank=id=>state.rows.findIndex(a=>a.includes(id)),all=()=>state.rows.flat()
+function view(k){screenId=k;['#intro','#game','#final'].forEach((x,i)=>$(x).hidden=i!==k);if(k===1)render();if(k===2)finish();scrollTo(0,0)}
+function page(d){category((state.cat+d+7)%7)}
+function category(k){offset=0;sel=null;state.cat=k;render()}
+function render(){
+let ids=all(),g=state.cat,rest=D.filter(x=>x.g===g&&!ids.includes(x.id))
+$('nav').innerHTML=groups.map((w,k)=>B(w+' '+ids.filter(id=>D[id].g===k).length,'category('+k+')',k===g?'active':'')).join('')
+$('#count').textContent='2027 · '+ids.length+' / 70';$('progress').value=ids.length
+$('#board').innerHTML=levels.map((l,k)=>'<div class=tier data-k="'+k+'"><div class=label role=button tabindex=0 style="'+label(k)+'">'+l+'</div><div class=lane>'+state.rows[k].map(card).join('')+'</div></div>').join('')
+let size=innerWidth<671?3:6;if(offset>=rest.length)offset=0;$('#paging').innerHTML=rest.length>size?B('‹','offset=Math.max(0,offset-'+size+');render()')+'<small>'+(offset+1)+'–'+Math.min(offset+size,rest.length)+' / '+rest.length+'</small>'+B('›','offset=(offset+'+size+'>='+rest.length+'?0:offset+'+size+');render()'):'';$('#bank').innerHTML=rest.length?rest.slice(offset,offset+size).map(x=>card(x.id)).join(''):B('✓ 下一组 →','page(1)')
+$('#cat').textContent=groups[g]+' · '+rest.length
+$('#pick').innerHTML=sel===null?'选一张卡，再点左边的等级。':'<strong onclick="word('+sel+')">'+D[sel].w+'</strong>'+B('词义','word('+sel+')')+(rank(sel)>=0?B('放回','place(-1)')+B('排到本行第一','place('+rank(sel)+',true)'):'')
+save()}
+function popup(html){$('#content').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
+function closeD(){$('dialog').close()}
+function word(id){let x=D[id];popup(art(id)+'<h2 style="text-align:center"><ruby>'+x.w+'<rt>'+x.p+'</rt></ruby></h2><p style="text-align:center">'+x.tr+'</p>')}
+function sheet(){popup(levels.map((w,k)=>'<h2>'+w+'</h2>'+state.rows[k].map(id=>B(D[id].w,'closeD();select('+id+')')).join(' ')).join('<hr>'))}
+function select(id){if(sel===id)return word(id);sel=id;document.querySelectorAll('#game .card').forEach(b=>b.classList.toggle('chosen',+b.dataset.id===id));$('#pick').innerHTML='<strong onclick="word('+id+')">'+D[id].w+'</strong>'+B('词义','word('+id+')')+(rank(id)>=0?B('放回','place(-1)')+B('本行第一','place('+rank(id)+',true)'):'')}
+function place(k,first=false){let id=sel;if(id===null)return;if(rank(id)===k&&!first)return;snap();state.rows=state.rows.map(a=>a.filter(j=>j!==id));if(k>=0)state.rows[k][first?'unshift':'push'](id)
+let fresh=k>=0&&!state.seen.includes(id);if(fresh)state.seen.push(id);sel=null;render()
+if(k>=0&&!first){let lane=document.querySelectorAll('.lane')[k];lane.scrollLeft=lane.scrollWidth}
+if(fresh&&state.seen.length%4===0)ask(id)}
+let drag=null
+const tierAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.tier')
+$('#game').onpointerdown=e=>{let b=e.target.closest('.card');if(!b||!e.isPrimary||e.button!==0)return;b.setPointerCapture(e.pointerId);drag={b,id:+b.dataset.id,x:e.clientX,y:e.clientY,p:e.pointerId}}
+function unmark(){document.querySelectorAll('.target').forEach(x=>x.classList.remove('target'))}
+document.onpointermove=e=>{if(!drag||drag.p!==e.pointerId)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!drag.ghost){drag.ghost=drag.b.cloneNode(true);drag.ghost.classList.add('ghost');document.body.append(drag.ghost)}let o=drag.ghost.style;o.left=e.clientX+'px';o.top=e.clientY+'px';unmark();tierAt(e)?.classList.add('target')}
+function cancel(){drag?.ghost?.remove();drag=null;unmark()}
+document.onpointercancel=cancel;window.onblur=cancel
+document.onpointerup=e=>{if(!drag||drag.p!==e.pointerId)return;let {id,ghost}=drag,k=tierAt(e)?.dataset.k;cancel();if(!ghost)select(id);else if(k!==undefined){sel=id;place(+k)}else if(document.elementFromPoint(e.clientX,e.clientY)?.closest('#bank')&&rank(id)>=0){sel=id;place(-1)}}
+$('#board').onclick=e=>{let a=e.target.closest('.tier');if(a&&!e.target.closest('.card'))place(+a.dataset.k)}
+$('#game').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){let b=e.target;if(b.dataset.id!==undefined){e.preventDefault();select(+b.dataset.id)}else if(b.matches('.label')){e.preventDefault();place(+b.parentNode.dataset.k)}}}
+const q=['你为什么把它放在这里？','你更喜欢在家跨年还是出去玩？再说一个理由。','这么多好吃的，你一个人吃得了吗？','只能选一样，你会选什么？为什么？','如果朋友不同意，你会怎么说？','你愿意用一部新手机换一个月不用写作业的机会吗？','如果只有一天，你去得了那么远的地方吗？','下雨了，你还去吗？再说一个理由。','你最想和谁一起跨年？','你今年最难忘的一件事是什么？','哪件倒霉事以后会变成笑话？','如果手机没电了，你怎么联系朋友？','哪件事你一个月就做得了？','你想先做什么？谁能帮你？']
+let cursor=0
+function ask(id){let g=id===undefined?state.cat:D[id].g,j=id===undefined?cursor++:Math.floor((state.seen.filter(t=>D[t].g===g).length-1)/4)
+let question=q[g*2+j%2];if(id!==undefined&&j%3===2)question='如果朋友不同意你的选择，你会怎么说？'
+popup('<small>说一说 · '+groups[g]+'</small><h2>'+(id===undefined?'':D[id].w+' → '+levels[rank(id)])+'</h2><p>'+question+'</p>'+B('换个问题','more()'))}
+function more(){popup('<h2>说一说</h2><p>'+q[cursor++%q.length]+'</p>'+B('换个问题','more()'))}
+function finish(){let a=all(),top=a.filter(id=>rank(id)<3).slice(0,5),low=state.rows.slice(3).reverse().flat().slice(0,5),fav=g=>a.find(id=>D[id].g===g&&rank(id)<3),w=g=>D[fav(g)]?.w
+let lines=[w(4)&&'跨年夜，我最想'+w(4)+'。',w(3)&&'如果能出去玩，我想'+w(3)+'。',w(0)&&'我还想'+w(0)+'。',w(1)&&'我最想'+(fav(1)===15?'喝':'吃')+w(1)+'。',w(2)&&'我最想收到的礼物是'+w(2)+'。'].filter(Boolean)
+const show=ids=>ids.map(id=>B(art(id)+D[id].w+' · '+levels[rank(id)],'word('+id+')','card')).join(' ')
+$('#final').innerHTML='<small>HANSPACE　 /　 MY 2027</small><h1>我的 TOP 5</h1>'+(show(top)||'先选你喜欢的卡片。')+'<p class=note>TOP 5 只选前三个等级。同一级按先后排序。点卡片后可选「本行第一」。</p><h2>最不想选的</h2>'+(show(low)||'还没有 NPC 或拉完了。')+'<h2>我的跨年夜</h2><p>'+(lines.join('<br>')||'你想怎么跨年？')+'</p><h2>2027，我想'+(w(6)||'……')+'</h2><p>第一步做什么？如果第一天就失败了呢？</p><h2>选一句，送给你喜欢的人。</h2>'+['元旦快乐！','祝你新的一年天天开心！','祝你身体健康，万事如意！','愿你的梦想都能实现！','祝你新的一年学到更多有趣的东西！'].map((x,i)=>B(x,'wish(this)')).join(' ')+'<p id=wish></p>'+B('← 继续排名','view(1)','hot')}
+function wish(b){$('#wish').textContent='✳ 2027　'+b.textContent}
+view(state.seen.length?1:0)
+</script></html>
